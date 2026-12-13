@@ -66,6 +66,25 @@
   const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   console.log("URL Supabase :", SUPABASE_URL);
 
+  document.getElementById("forgotPassword").addEventListener("click", async function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const message = document.getElementById("message");
+
+  if (!email) {
+    message.textContent = "Entre ton adresse e-mail avant de demander la réinitialisation.";
+    return;
+  }
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  message.textContent = error
+    ? "Erreur : " + error.message
+    : "Un lien de réinitialisation vient d'être envoyé par e-mail.";
+});
   document.getElementById("loginForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
