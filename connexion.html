@@ -61,6 +61,7 @@
   const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
   const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log("URL Supabase :", SUPABASE_URL);
 
   document.getElementById("loginForm").addEventListener("submit", async function(event) {
     event.preventDefault();
