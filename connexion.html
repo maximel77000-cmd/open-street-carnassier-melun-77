@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion - OPEN STREET CARNASSIER MELUN</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      min-height: 100vh;
+      background: #101914;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    main {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 15px;
+      margin-top: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #8cae91; }
+    button {
+      border: 0;
+      background: #287348;
+      color: white;
+      font-weight: bold;
+    }
+    a { color: #b6cbb9; }
+    #message { color: #ffd28a; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>OPEN STREET<br>CARNASSIER MELUN</h1>
+  <h2>Connexion</h2>
+
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Adresse e-mail" required>
+    <input id="password" type="password" placeholder="Mot de passe" required>
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <p id="message"></p>
+  <p><a href="index.html">Retour à l'accueil</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("message");
+    message.textContent = "Connexion en cours...";
+
+    const { data, error } = await client.auth.signInWithPassword({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    });
+
+    if (error) {
+      message.textContent = "Erreur : vérifie ton e-mail et ton mot de passe.";
+      return;
+    }
+
+    message.textContent = "Connexion réussie !";
+    window.location.href = "index.html";
+  });
+</script>
+</body>
+</html>
+https://fgjumjogfgxpocaezoib.supabase.co/rest/v1/
