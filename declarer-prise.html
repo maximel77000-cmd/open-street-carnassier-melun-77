@@ -124,8 +124,9 @@
 <script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
     </script>
-  const SUPABASE_URL = "TON_URL_SUPABASE";
-const SUPABASE_KEY = "TA_CLE_PUBLISHABLE";
+  const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nzTA";
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let latitude = null;
 let longitude = null;
 
