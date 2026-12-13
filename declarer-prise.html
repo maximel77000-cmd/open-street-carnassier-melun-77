@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c2b">
+  <title>Déclarer une prise - OPEN STREET CARNASSIER MELUN</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px;
+      min-height: 100vh;
+      background: #101914;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 430px;
+      margin: auto;
+    }
+
+    h1 {
+      font-size: 25px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    p {
+      color: #bdc9c0;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      border: 1px solid #53675a;
+    }
+
+    input, select {
+      background: #202c24;
+      color: white;
+    }
+
+    button {
+      margin-top: 20px;
+      background: #287348;
+      color: white;
+      border: none;
+      font-weight: bold;
+    }
+
+    .photo {
+      padding: 25px;
+      border: 2px dashed #8cae91;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .secondary {
+      background: transparent;
+      border: 1px solid #8cae91;
+    }
+
+    #message {
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>OPEN STREET<br>CARNASSIER MELUN</h1>
+  <p>Déclare ta prise pour participer au classement.</p>
+
+  <form id="catchForm">
+
+    <label for="species">Espèce du poisson</label>
+    <select id="species" required>
+      <option value="">Choisir une espèce</option>
+      <option>Brochet</option>
+      <option>Sandre</option>
+      <option>Perche</option>
+      <option>Silure</option>
+      <option>Chevesne</option>
+    </select>
+
+    <label for="length">Longueur en centimètres</label>
+    <input id="length" type="number" min="1" max="300"
+      placeholder="Exemple : 65" required>
+
+    <label>Photo du poisson</label>
+    <div class="photo">
+      <input id="photo" type="file"
+        accept="image/jpeg,image/webp,image/png"
+        capture="environment" required>
+      <p>Prends une photo nette de ton poisson.</p>
+    </div>
+
+    <label>Position GPS</label>
+    <button type="button" class="secondary" id="gpsButton">
+      Obtenir ma position GPS
+    </button>
+    <p id="gpsStatus">Position non enregistrée.</p>
+
+    <button type="submit">Envoyer ma prise</button>
+  </form>
+
+  <p id="message"></p>
+</main>
+
+<script>
+let latitude = null;
+let longitude = null;
+
+document.getElementById("gpsButton").addEventListener("click", function() {
+  const status = document.getElementById("gpsStatus");
+
+  if (!navigator.geolocation) {
+    status.textContent = "GPS non disponible.";
+    return;
+  }
+
+  status.textContent = "Recherche de ta position...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      latitude = position.coords.latitude;
+      longitude = position.coords.longitude;
+      status.textContent = "Position GPS enregistrée.";
+    },
+    function() {
+      status.textContent = "Impossible d'obtenir la position. Vérifie les autorisations GPS.";
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+});
+
+document.getElementById("catchForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  if (latitude === null || longitude === null) {
+    document.getElementById("message").textContent =
+      "Merci d'enregistrer ta position GPS.";
+    return;
+  }
+
+  document.getElementById("message").textContent =
+    "Formulaire prêt. La connexion à la base de données sera ajoutée ensuite.";
+});
+</script>
+</body>
+</html>
