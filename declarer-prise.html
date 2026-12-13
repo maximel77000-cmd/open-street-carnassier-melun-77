@@ -148,17 +148,63 @@ document.getElementById("gpsButton").addEventListener("click", function() {
   );
 });
 
-document.getElementById("catchForm").addEventListener("submit", function(event) {
+async function compressPhoto(file) {
+  const image = await createImageBitmap(file);
+
+  const maxSize = 2500;
+  const ratio = Math.min(1, maxSize / Math.max(image.width, image.height));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * ratio);
+  canvas.height = Math.round(image.height * ratio);
+
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  image.close();
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      blob => blob
+        ? resolve(new File([blob], "prise.jpg", { type: "image/jpeg" }))
+        : reject(new Error("Compression impossible")),
+      "image/jpeg",
+      0.88
+    );
+  });
+}
+
+document.getElementById("catchForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
+  const message = document.getElementById("message");
+  const file = document.getElementById("photo").files[0];
+
   if (latitude === null || longitude === null) {
-    document.getElementById("message").textContent =
-      "Merci d'enregistrer ta position GPS.";
+    message.textContent = "Merci d'enregistrer ta position GPS.";
     return;
   }
 
-  document.getElementById("message").textContent =
-    "Formulaire prêt. La connexion à la base de données sera ajoutée ensuite.";
+  if (!file) {
+    message.textContent = "Merci de choisir une photo.";
+    return;
+  }
+
+  try {
+    message.textContent = "Optimisation de la photo...";
+
+    const compressedPhoto = await compressPhoto(file);
+
+    if (compressedPhoto.size > 5 * 1024 * 1024) {
+      message.textContent = "La photo dépasse encore 5 Mo.";
+      return;
+    }
+
+    message.textContent =
+      "Photo optimisée ! Prête pour l'envoi dans Supabase.";
+  } catch (error) {
+    message.textContent = "Erreur lors de l'optimisation de la photo.";
+  }
 });
 </script>
 </body>
