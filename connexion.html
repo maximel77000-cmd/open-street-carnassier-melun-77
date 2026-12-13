@@ -78,7 +78,7 @@
   }
 
   const { error } = await client.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
+    redirectTo: window.location.origin + "/open-street-carnassier-melun/reset-password.html"
   });
 
   message.textContent = error
