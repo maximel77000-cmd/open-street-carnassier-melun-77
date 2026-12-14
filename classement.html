@@ -106,6 +106,8 @@ async function loadRanking() {
       .select("user_id, fisherman, fish_count, total_points")
       .eq("competition_id", competitionId)
       .order("total_points", { ascending: false });
+    console.log("Résultat classement :", data);
+console.log("Erreur classement :", error);
 
     if (error) throw error;
 
