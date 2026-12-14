@@ -123,6 +123,7 @@ async function loadRanking() {
   .eq("competition_id", competitionId);
 
 if (catchesError) throw catchesError;
+    console.log("Prises récupérées :", catches);
     data.forEach((item, index) => {
       const card = document.createElement("div");
       card.className = "card";
