@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement - OPEN STREET CARNASSIER MELUN - 77</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #10251c;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+h1 { text-align: center; color: #b7edbd; }
+.subtitle { text-align: center; color: #ddd; }
+.card {
+  background: #1d3b2d;
+  padding: 16px;
+  margin: 12px 0;
+  border-radius: 12px;
+}
+.rank {
+  font-size: 23px;
+  font-weight: bold;
+  color: #b7edbd;
+}
+.points { font-size: 21px; font-weight: bold; }
+button, .back {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin-top: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #b7edbd;
+  color: #10251c;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  font-size: 16px;
+}
+#message {
+  text-align: center;
+  margin: 20px 0;
+  color: #ffe4a3;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🏆 CLASSEMENT</h1>
+<p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
+
+<div id="message">Chargement du classement...</div>
+<div id="ranking"></div>
+
+<button onclick="loadRanking()">Actualiser</button>
+<a class="back" href="mon-espace.html">Retour à mon espace</a>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+
+const client = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const params = new URLSearchParams(window.location.search);
+const competitionId = params.get("competition_id");
+
+async function loadRanking() {
+  const message = document.getElementById("message");
+  const ranking = document.getElementById("ranking");
+
+  ranking.innerHTML = "";
+  message.textContent = "Chargement du classement...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await client.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      message.textContent = "Connecte-toi pour voir le classement.";
+      return;
+    }
+
+    if (!competitionId) {
+      message.textContent = "Compétition introuvable.";
+      return;
+    }
+
+    const { data, error } = await client
+      .from("competition_leaderboard_details")
+      .select("user_id, fisherman, fish_count, total_points")
+      .eq("competition_id", competitionId)
+      .order("total_points", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      message.textContent =
+        "Aucune prise validée pour le moment.";
+      return;
+    }
+
+    message.textContent = data.length + " pêcheur(s) classé(s).";
+
+    data.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const rank = document.createElement("div");
+      rank.className = "rank";
+      rank.textContent = "#" + (index + 1);
+
+      const name = document.createElement("h2");
+      name.textContent = item.fisherman || "Pêcheur";
+
+      const fish = document.createElement("p");
+      fish.textContent = "Prises validées : " + item.fish_count;
+
+      const points = document.createElement("div");
+      points.className = "points";
+      points.textContent = item.total_points + " points";
+
+      card.append(rank, name, fish, points);
+      ranking.appendChild(card);
+    });
+
+  } catch (error) {
+    message.textContent = "Erreur : " + error.message;
+  }
+}
+
+loadRanking();
+</script>
+</body>
+</html>
