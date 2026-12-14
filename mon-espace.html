@@ -142,10 +142,7 @@ const card = document.createElement("div");
 
     const declareButton = document.createElement("a");
     declareButton.href =
-      "declarer-prise.html?competition_id=" +
-      encodeURIComponent(membership.competition_id);
-    declareButton.textContent = "Déclarer une prise";
-
+      declareButton.setAttribute("href", "declarer-prise.html?competition_id=" + encodeURIComponent(membership.competition_id));
     declareButton.style.display = "block";
     declareButton.style.marginTop = "12px";
     declareButton.style.padding = "12px";
