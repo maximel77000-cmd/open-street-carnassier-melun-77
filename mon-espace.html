@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c2b">
+  <title>Mon espace - OPEN STREET CARNASSIER MELUN - 77</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px 16px;
+      background: #eef3ef;
+      color: #173b2b;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 3px 15px #00000012;
+    }
+    h1 { font-size: 25px; text-align: center; }
+    h2 { font-size: 19px; margin-top: 28px; }
+    p { line-height: 1.5; }
+    .info {
+      background: #eef5ef;
+      padding: 14px;
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    a, button {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 15px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #174c35;
+      color: white;
+      text-align: center;
+      text-decoration: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .secondary { background: #60766a; }
+    #message { text-align: center; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>MON ESPACE</h1>
+  <p style="text-align:center">
+    OPEN STREET CARNASSIER MELUN - 77
+  </p>
+
+  <div class="info">
+    <strong>Mon compte</strong>
+    <p id="email">Chargement...</p>
+  </div>
+
+  <h2>Mes compétitions</h2>
+  <div id="competitions">Chargement...</div>
+
+  <a href="declarer-prise.html">Déclarer une prise</a>
+  <a class="secondary" href="index.html">Retour à l'accueil</a>
+  <button id="logout">Se déconnecter</button>
+  <p id="message"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+async function loadSpace() {
+  const { data: { session }, error } =
+    await client.auth.getSession();
+
+  if (error || !session) {
+    window.location.href = "connexion.html";
+    return;
+  }
+
+  document.getElementById("email").textContent =
+    session.user.email || "Compte connecté";
+
+  const area = document.getElementById("competitions");
+
+  const { data: memberships, error: memberError } =
+    await client
+      .from("memberships")
+      .select("competition_id, role")
+      .eq("user_id", session.user.id);
+
+  if (memberError) {
+    area.textContent =
+      "Impossible de charger tes compétitions.";
+    return;
+  }
+
+  if (!memberships || memberships.length === 0) {
+    area.textContent =
+      "Tu n'es inscrit à aucune compétition pour le moment.";
+    return;
+  }
+
+  area.innerHTML = "";
+
+  for (const membership of memberships) {
+    const { data: competition, error: competitionError } =
+      await client
+        .from("competitions")
+        .select("name")
+        .eq("id", membership.competition_id)
+        .maybeSingle();
+
+    const card = document.createElement("div");
+    card.className = "info";
+
+    const name = document.createElement("strong");
+    name.textContent = competitionError
+      ? "Compétition"
+      : (competition?.name || "Compétition");
+
+    const role = document.createElement("p");
+    role.textContent =
+      "Mon rôle : " + membership.role;
+
+    card.appendChild(name);
+    card.appendChild(role);
+    area.appendChild(card);
+  }
+}
+
+document.getElementById("logout").addEventListener(
+  "click",
+  async () => {
+    const { error } = await client.auth.signOut();
+    if (error) {
+      document.getElementById("message").textContent =
+        "Erreur lors de la déconnexion.";
+    } else {
+      window.location.href = "connexion.html";
+    }
+  }
+);
+
+loadSpace();
+</script>
+</body>
+</html>
