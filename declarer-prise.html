@@ -65,6 +65,9 @@
     <label for="length">Longueur en centimètres</label>
     <input id="length" type="number" min="1" max="300" required>
 
+  <p id="pointsPreview" style="font-weight:bold; color:#16803c;">
+  Points estimés : — 
+  </p>
     <label for="photo">Photo de la prise</label>
     <input id="photo" type="file"
       accept="image/jpeg,image/png,image/webp"
@@ -92,7 +95,8 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
   const file = document.getElementById("photo").files[0];
   const species = document.getElementById("species").value;
   const length = Number(document.getElementById("length").value);
-  let points = length;
+
+let points = length;
 
 if (species === "Brochet" && length < 50) {
   points = 10;
@@ -102,8 +106,14 @@ if (species === "Sandre" && length < 40) {
   points = 10;
 }
 
-console.log("Points calculés :", points);
+const preview = document.getElementById("pointsPreview");
 
+if (preview) {
+  preview.textContent = "Points estimés : " + points + " points";
+}
+
+console.log("Points calculés :", points);
+  
   if (!competitionId) {
     message.textContent = "Compétition introuvable.";
     return;
