@@ -151,6 +151,18 @@ const card = document.createElement("div");
     declareButton.style.textAlign = "center";
     declareButton.style.textDecoration = "none";
     declareButton.style.borderRadius = "9px";
+    const rankingButton = document.createElement("a");
+rankingButton.textContent = "🏆 Voir le classement";
+rankingButton.href = "classement.html?competition_id=" + encodeURIComponent(membership.competition_id);
+rankingButton.style.display = "block";
+rankingButton.style.marginTop = "12px";
+rankingButton.style.padding = "12px";
+rankingButton.style.background = "#b8860b";
+rankingButton.style.color = "white";
+rankingButton.style.textAlign = "center";
+rankingButton.style.textDecoration = "none";
+rankingButton.style.borderRadius = "9px";
+    card.appendChild(rankingButton);
 
     card.appendChild(name);
     card.appendChild(role);
