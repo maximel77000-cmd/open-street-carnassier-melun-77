@@ -88,6 +88,7 @@ async function checkLogin() {
   const joinLink = document.getElementById("joinLink");
 
   if (session) {
+    alert("Session détectée !");
     loginLink.textContent = "Mon espace";
     loginLink.href = "declarer-prise.html";
     joinLink.style.display = "none";
