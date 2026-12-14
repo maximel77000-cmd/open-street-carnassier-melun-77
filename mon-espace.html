@@ -126,7 +126,8 @@ async function loadSpace() {
         .eq("id", membership.competition_id)
         .maybeSingle();
 
-    const card = document.createElement("div");
+    
+const card = document.createElement("div");
     card.className = "info";
 
     const name = document.createElement("strong");
@@ -138,9 +139,25 @@ async function loadSpace() {
     role.textContent =
       "Mon rôle : " + membership.role;
 
+    const declareButton = document.createElement("a");
+    declareButton.href =
+      "declarer-prise.html?competition_id=" +
+      encodeURIComponent(membership.competition_id);
+    declareButton.textContent = "Déclarer une prise";
+
+    declareButton.style.display = "block";
+    declareButton.style.marginTop = "12px";
+    declareButton.style.padding = "12px";
+    declareButton.style.background = "#174c35";
+    declareButton.style.color = "white";
+    declareButton.style.textAlign = "center";
+    declareButton.style.textDecoration = "none";
+    declareButton.style.borderRadius = "9px";
+
     card.appendChild(name);
     card.appendChild(role);
-    area.appendChild(card);
+    card.appendChild(declareButton);
+    area.appendChild(card)
   }
 }
 
