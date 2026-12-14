@@ -92,6 +92,35 @@ const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     detectSessionInUrl: true
   }
 });
+  let latitude = null;
+let longitude = null;
+
+document.getElementById("gpsButton").addEventListener("click", function() {
+  const status = document.getElementById("gpsStatus");
+
+  if (!navigator.geolocation) {
+    status.textContent = "GPS non disponible sur ce navigateur.";
+    return;
+  }
+
+  status.textContent = "Recherche de votre position GPS...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      latitude = position.coords.latitude;
+      longitude = position.coords.longitude;
+      status.textContent = "Position GPS enregistrée avec succès !";
+    },
+    function(error) {
+      status.textContent = "Erreur GPS : " + error.message;
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
+    }
+  );
+});
 
 document.getElementById("catchForm").addEventListener("submit", async function(event) {
   event.preventDefault();
