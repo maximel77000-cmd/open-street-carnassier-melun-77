@@ -64,10 +64,38 @@
     <div class="logo">TON LOGO ICI</div>
     <h1>OPEN STREET<br>CARNASSIER MELUN</h1>
     <p>Bienvenue sur l'application officielle de la compétition de pêche aux carnassiers de Melun.</p>
-    <a href="connexion.html">Se connecter</a>
-    <a class="secondary" href="inscription.html">Rejoindre une compétition</a>
+    <a id="loginLink" href="connexion.html">Se connecter</a>
+<a class="secondary" id="joinLink" href="inscription.html">Rejoindre une compétition</a>
     <footer>Melun (77) · Compétition de pêche</footer>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+async function checkLogin() {
+  const { data: { session } } = await client.auth.getSession();
+
+  const loginLink = document.getElementById("loginLink");
+  const joinLink = document.getElementById("joinLink");
+
+  if (session) {
+    loginLink.textContent = "Mon espace";
+    loginLink.href = "declarer-prise.html";
+    joinLink.style.display = "none";
+  }
+}
+
+checkLogin();
+      </script>
 </body>
   </html>
   
