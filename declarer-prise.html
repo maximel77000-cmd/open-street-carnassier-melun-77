@@ -149,6 +149,18 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
 
   const message = document.getElementById("message");
   const file = document.getElementById("photo").files[0];
+  const species = document.getElementById("species").value;
+  const length = Number(document.getElementById("length").value);
+
+  if (!competitionId) {
+    message.textContent = "Compétition introuvable.";
+    return;
+  }
+
+  if (!species || !length || length <= 0) {
+    message.textContent = "Vérifie l'espèce et la longueur.";
+    return;
+  }
 
   if (latitude === null || longitude === null) {
     message.textContent = "Merci d'enregistrer ta position GPS.";
@@ -161,8 +173,17 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
   }
 
   try {
-    message.textContent = "Optimisation de la photo...";
+    message.textContent = "Vérification du compte...";
 
+    const { data: { session }, error: sessionError } =
+      await client.auth.getSession();
+
+    if (sessionError || !session) {
+      message.textContent = "Reconnecte-toi avant de déclarer une prise.";
+      return;
+    }
+
+    message.textContent = "Optimisation de la photo...";
     const compressedPhoto = await compressPhoto(file);
 
     if (compressedPhoto.size > 5 * 1024 * 1024) {
@@ -170,9 +191,48 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
       return;
     }
 
-    message.textContent = "Photo optimisée ! Prête pour l'envoi dans Supabase.";
+    message.textContent = "Envoi de la photo...";
+
+    const photoPath = session.user.id + "/" + competitionId + "/" +
+      Date.now() + ".jpg";
+
+    const { error: uploadError } = await client.storage
+      .from("catch-photos")
+      .upload(photoPath, compressedPhoto, {
+        contentType: "image/jpeg",
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    message.textContent = "Enregistrement de la prise...";
+
+    const { error: insertError } = await client
+      .from("catches")
+      .insert({
+        competition_id: competitionId,
+        user_id: session.user.id,
+        species: species,
+        length_cm: length,
+        latitude: latitude,
+        longitude: longitude,
+        photo_path: photoPath,
+        status: "pending"
+      });
+
+    if (insertError) {
+      await client.storage.from("catch-photos").remove([photoPath]);
+      throw insertError;
+    }
+
+    message.textContent = "Prise envoyée ! Elle attend la validation de l'organisateur.";
+    document.getElementById("catchForm").reset();
+
+    latitude = null;
+    longitude = null;
+    document.getElementById("gpsStatus").textContent = "";
   } catch (error) {
-    message.textContent = "Erreur lors de l'optimisation de la photo.";
+    message.textContent = "Erreur : " + error.message;
   }
 });
 </script>
