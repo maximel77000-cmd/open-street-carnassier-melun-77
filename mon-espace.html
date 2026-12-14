@@ -119,6 +119,7 @@ async function loadSpace() {
   area.innerHTML = "";
 
   for (const membership of memberships) {
+    console.log("Identifiant compétition :", membership.competition_id);
     const { data: competition, error: competitionError } =
       await client
         .from("competitions")
