@@ -109,8 +109,22 @@ async function loadCatches() {
       const status = document.createElement("p");
       status.textContent = "En attente de validation";
 
-      const photo = document.createElement("p");
-      photo.textContent = "Photo : " + item.photo_path;
+      const photo = document.createElement("img");
+
+const { data: photoData, error: photoError } =
+  await client.storage
+    .from("catch-photos")
+    .createSignedUrl(item.photo_path, 3600);
+
+if (photoError) {
+  photo.alt = "Photo indisponible";
+  photo.insertAdjacentText("afterend", "Impossible de charger la photo.");
+} else {
+  photo.src = photoData.signedUrl;
+  photo.alt = "Photo de la prise";
+  photo.style.width = "100%";
+  photo.style.maxWidth = "500px";
+}
 
       const approve = document.createElement("button");
       approve.textContent = "Valider";
