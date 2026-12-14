@@ -120,9 +120,9 @@ console.log("Erreur classement :", error);
     message.textContent = data.length + " pêcheur(s) classé(s).";
 
     const { data: catches, error: catchesError } = await client
-  .from("validated_catches_public")
-  .select("user_id, species, length_cm, points")
-  .eq("competition_id", competitionId);
+  .rpc("get_competition_validated_catches", {
+    p_competition_id: competitionId
+  });
 
 if (catchesError) throw catchesError;
     console.log("Prises récupérées :", catches);
