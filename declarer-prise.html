@@ -151,6 +151,17 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
   const file = document.getElementById("photo").files[0];
   const species = document.getElementById("species").value;
   const length = Number(document.getElementById("length").value);
+  let points = length;
+
+if (species === "Brochet" && length < 50) {
+  points = 10;
+}
+
+if (species === "Sandre" && length < 40) {
+  points = 10;
+}
+
+console.log("Points calculés :", points);
 
   if (!competitionId) {
     message.textContent = "Compétition introuvable.";
