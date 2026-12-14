@@ -106,7 +106,7 @@ async function loadSpace() {
 
   if (memberError) {
     area.textContent =
-      "Impossible de charger tes compétitions.";
+  "Erreur Supabase : " + memberError.message;
     return;
   }
 
