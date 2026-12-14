@@ -117,6 +117,12 @@ async function loadRanking() {
 
     message.textContent = data.length + " pêcheur(s) classé(s).";
 
+    const { data: catches, error: catchesError } = await client
+  .from("validated_catches_public")
+  .select("user_id, species, length_cm")
+  .eq("competition_id", competitionId);
+
+if (catchesError) throw catchesError;
     data.forEach((item, index) => {
       const card = document.createElement("div");
       card.className = "card";
@@ -135,7 +141,21 @@ async function loadRanking() {
       points.className = "points";
       points.textContent = item.total_points + " points";
 
-      card.append(rank, name, fish, points);
+      const details = document.createElement("div");
+details.style.marginTop = "12px";
+
+const fishermanCatches = catches.filter(
+  c => c.user_id === item.user_id
+);
+
+fishermanCatches.forEach(c => {
+  const line = document.createElement("p");
+  line.textContent =
+    c.species + " — " + c.length_cm + " cm — " +
+    c.length_cm + " points";
+  details.appendChild(line);
+});
+      card.append(rank, name, fish, points, details);
       ranking.appendChild(card);
     });
 
