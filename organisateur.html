@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace organisateur</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #edf3ee;
+  font-family: Arial, sans-serif;
+  color: #173c2b;
+}
+main {
+  max-width: 650px;
+  margin: auto;
+}
+h1 { text-align: center; }
+.card {
+  background: white;
+  padding: 16px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+img {
+  width: 100%;
+  border-radius: 10px;
+}
+button {
+  padding: 12px;
+  margin: 5px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: #176b3a;
+}
+.reject { background: #a52c2c; }
+</style>
+</head>
+<body>
+<main>
+<h1>ESPACE ORGANISATEUR</h1>
+<p id="message">Chargement des prises...</p>
+<div id="catches"></div>
+</main>
+
+<script>
+const SUPABASE_URL = "REMPLACE_PAR_TON_URL_SUPABASE";
+const SUPABASE_KEY = "REMPLACE_PAR_TA_CLE_PUBLISHABLE";
+
+const client = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadCatches() {
+  const message = document.getElementById("message");
+  const area = document.getElementById("catches");
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) {
+    window.location.href = "connexion.html";
+    return;
+  }
+
+  const { data: memberships, error: memberError } =
+    await client.from("memberships")
+      .select("competition_id")
+      .eq("user_id", session.user.id)
+      .eq("role", "organizer");
+
+  if (memberError) {
+    message.textContent = "Erreur : " + memberError.message;
+    return;
+  }
+
+  if (!memberships || memberships.length === 0) {
+    message.textContent = "Aucune compétition organisée.";
+    return;
+  }
+
+  area.innerHTML = "";
+  let total = 0;
+
+  for (const membership of memberships) {
+    const { data: catches, error } = await client
+      .from("catches")
+      .select("*")
+      .eq("competition_id", membership.competition_id)
+      .eq("status", "pending");
+
+    if (error) {
+      message.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    for (const item of catches || []) {
+      total++;
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const title = document.createElement("h3");
+      title.textContent = item.species + " - " + item.length_cm + " cm";
+
+      const status = document.createElement("p");
+      status.textContent = "En attente de validation";
+
+      const photo = document.createElement("p");
+      photo.textContent = "Photo : " + item.photo_path;
+
+      const approve = document.createElement("button");
+      approve.textContent = "Valider";
+
+      const reject = document.createElement("button");
+      reject.textContent = "Refuser";
+      reject.className = "reject";
+
+      async function updateStatus(newStatus) {
+        approve.disabled = true;
+        reject.disabled = true;
+
+        const { error } = await client
+          .from("catches")
+          .update({ status: newStatus })
+          .eq("id", item.id)
+          .eq("competition_id", membership.competition_id);
+
+        if (error) {
+          message.textContent = "Erreur : " + error.message;
+          approve.disabled = false;
+          reject.disabled = false;
+          return;
+        }
+
+        loadCatches();
+      }
+
+      approve.onclick = () => updateStatus("validated");
+      reject.onclick = () => updateStatus("rejected");
+
+      card.appendChild(title);
+      card.appendChild(status);
+      card.appendChild(photo);
+      card.appendChild(approve);
+      card.appendChild(reject);
+      area.appendChild(card);
+    }
+  }
+
+  message.textContent = total + " prise(s) en attente.";
+}
+
+loadCatches();
+</script>
+</body>
+  </html>
