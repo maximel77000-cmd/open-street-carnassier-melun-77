@@ -199,7 +199,7 @@ console.log("Points calculés :", points);
     message.textContent = "Erreur : " + error.message;
   }
 });
-  function updatePoints() {
+  window.updatePoints = function() {
   const species = document.getElementById("species").value;
   const length = Number(document.getElementById("length").value);
 
@@ -210,7 +210,7 @@ console.log("Points calculés :", points);
 
   document.getElementById("pointsPreview").textContent =
     "Points estimés : " + (length > 0 ? points + " points" : "—");
-}
+};
 
 document.getElementById("species").addEventListener("change", updatePoints);
 document.getElementById("length").addEventListener("input", updatePoints);
