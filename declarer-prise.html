@@ -88,6 +88,7 @@ const client = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  const competitionId = new URLSearchParams(window.location.search).get("competition_id");
 
 let latitude = null;
 let longitude = null;
