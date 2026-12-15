@@ -147,15 +147,17 @@ if (!competition.ends_at && isOrganizer) {
   }
 }
 
-    
-const { data, error } = await client
-      .from("competition_leaderboard_details")
-      .select("user_id, fisherman, fish_count, total_points")
-      .eq("competition_id", competitionId)
-      .order("total_points", { ascending: false });
-    console.log("Résultat classement :", data);
+    const { data, error } = await client.rpc(
+  "get_competition_leaderboard_secure",
+  {
+    p_competition_id: competitionId
+  }
+);
+
+console.log("Résultat classement :", data);
 console.log("Erreur classement :", error);
-    if (error) throw error;
+
+if (error) throw error;
 
     if (!data || data.length === 0) {
       message.textContent =
@@ -166,7 +168,7 @@ console.log("Erreur classement :", error);
     message.textContent = data.length + " pêcheur(s) classé(s).";
 
     const { data: catches, error: catchesError } = await client
-  .rpc("get_competition_validated_catches", {
+  .rpc("get_competition_validated_catches_secure", {
     p_competition_id: competitionId
   });
 
