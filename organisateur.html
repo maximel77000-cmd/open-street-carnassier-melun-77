@@ -76,6 +76,10 @@ async function loadCatches() {
     message.textContent = "Erreur : " + memberError.message;
     return;
   }
+  if (!memberships || memberships.length === 0) {
+    message.textContent = "Aucune compétition organisée.";
+    return;
+  }
   const competitionId = memberships[0].competition_id;
   const { data: participants, error: participantsError } =
   await client
@@ -100,10 +104,7 @@ if (profilesError) {
   return;
 }
 
-  if (!memberships || memberships.length === 0) {
-    message.textContent = "Aucune compétition organisée.";
-    return;
-  }
+  
 const { data: validatedCatches, error: validatedError } = await client
   .from("catches")
   .select("user_id, points")
