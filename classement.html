@@ -122,12 +122,28 @@ const { data: competition, error: competitionError } = await client
   .single();
 
 if (competitionError) throw competitionError;
-if (!competition.ends_at) {
+if (!competition.ends_at && !isOrganizer) {
   message.textContent =
     "Les horaires de la compétition ne sont pas encore configurés.";
   return;
 }
 
+if (!competition.ends_at && isOrganizer) {
+  // L'organisateur peut consulter le classement sans horaires configurés.
+} else {
+  const endsAt = new Date(competition.ends_at);
+  const now = new Date();
+
+  const hideRanking =
+    now >= new Date(endsAt.getTime() - 60 * 60 * 1000) &&
+    now < new Date(endsAt.getTime() + 30 * 60 * 1000);
+
+  if (hideRanking && !isOrganizer) {
+    message.textContent =
+      "Le classement est temporairement masqué. Rendez-vous à 17h30 pour le dévoilement final !";
+    return;
+  }
+}
 if (!competition.ends_at) {
   message.textContent =
     "Les horaires de la compétition ne sont pas encore configurés.";
