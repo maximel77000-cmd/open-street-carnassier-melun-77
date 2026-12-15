@@ -116,8 +116,7 @@ if (!membership) {
   return;
 }
     const isOrganizer = membership.role === "organizer";
-    message.textContent = "Rôle récupéré : " + membership.role;
-return;
+    
 const { data: competition, error: competitionError } = await client
   .from("competitions")
   .select("ends_at")
@@ -147,22 +146,7 @@ if (!competition.ends_at && isOrganizer) {
     return;
   }
 }
-if (!competition.ends_at) {
-  message.textContent =
-    "Les horaires de la compétition ne sont pas encore configurés.";
-  return;
-}
 
-const endsAt = new Date(competition.ends_at);
-
-const hideRanking =
-  now >= new Date(endsAt.getTime() - 60 * 60 * 1000) &&
-  now < new Date(endsAt.getTime() + 30 * 60 * 1000);
-    if (hideRanking && !isOrganizer) {
-  message.textContent =
-    "Le classement est temporairement masqué. Rendez-vous à 17h30 pour le dévoilement final !";
-return;
-}
     
 const { data, error } = await client
       .from("competition_leaderboard_details")
