@@ -95,20 +95,63 @@ async function loadRanking() {
       message.textContent = "Connecte-toi pour voir le classement.";
       return;
     }
-
     if (!competitionId) {
       message.textContent = "Compétition introuvable.";
       return;
-    }
+const userId = sessionData.session.user.id;
 
-    const { data, error } = await client
+const { data: membership, error: membershipError } = await client
+  .from("memberships")
+  .select("role")
+  .eq("user_id", userId)
+  .eq("competition_id", competitionId)
+  .maybeSingle();
+
+if (membershipError) throw membershipError;
+
+if (!membership) {
+  message.textContent = "Tu n'es pas inscrit à cette compétition.";
+  return;
+}
+    const isOrganizer = membership.role === "organizer";
+    }
+const { data: competition, error: competitionError } = await client
+  .from("competitions")
+  .select("ends_at")
+  .eq("id", competitionId)
+  .single();
+
+if (competitionError) throw competitionError;
+if (!competition.ends_at) {
+  message.textContent =
+    "Les horaires de la compétition ne sont pas encore configurés.";
+  return;
+}
+
+if (!competition.ends_at) {
+  message.textContent =
+    "Les horaires de la compétition ne sont pas encore configurés.";
+  return;
+}
+
+const endsAt = new Date(competition.ends_at);
+
+const hideRanking =
+  now >= new Date(endsAt.getTime() - 60 * 60 * 1000) &&
+  now < new Date(endsAt.getTime() + 30 * 60 * 1000);
+    if (hideRanking && !isOrganizer) {
+  message.textContent =
+    "Le classement est temporairement masqué. Rendez-vous à 17h30 pour le dévoilement final !";
+return;
+}
+    
+const { data, error } = await client
       .from("competition_leaderboard_details")
       .select("user_id, fisherman, fish_count, total_points")
       .eq("competition_id", competitionId)
       .order("total_points", { ascending: false });
     console.log("Résultat classement :", data);
 console.log("Erreur classement :", error);
-
     if (error) throw error;
 
     if (!data || data.length === 0) {
