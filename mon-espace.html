@@ -214,6 +214,9 @@ rulesButton.style.borderRadius = "9px";
     card.appendChild(name);
     card.appendChild(role);
     card.appendChild(declareButton);
+    if (membership.role === "participant") {
+  card.appendChild(declareButton);
+    }
     area.appendChild(card)
   }
 }
