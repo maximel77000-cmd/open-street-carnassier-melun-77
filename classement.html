@@ -116,6 +116,7 @@ if (!membership) {
   return;
 }
     const isOrganizer = membership.role === "organizer";
+    console.log("Rôle récupéré :", membership.role);
 const { data: competition, error: competitionError } = await client
   .from("competitions")
   .select("ends_at")
