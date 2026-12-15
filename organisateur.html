@@ -125,7 +125,6 @@ const participantsList = document.createElement("div");
   const participant = document.createElement("p");
   participant.textContent = profile.display_name || "Participant sans nom";
   participantsList.appendChild(participant);
-});
   const participantCatches = (validatedCatches || []).filter(
   c => c.user_id === profile.user_id
 );
@@ -137,6 +136,7 @@ const totalPoints = participantCatches.reduce(
 const stats = document.createElement("small");
 stats.textContent = ` — ${participantCatches.length} prise(s) validée(s) · ${totalPoints} points`;
 participant.appendChild(stats);
+});
  
 area.appendChild(participantsTitle);
 area.appendChild(participantsList);
