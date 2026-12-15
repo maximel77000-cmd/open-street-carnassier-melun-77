@@ -213,6 +213,20 @@ rulesButton.style.borderRadius = "9px";
 
     card.appendChild(name);
     card.appendChild(role);
+    if (membership.role === "organizer") {
+  const organizerButton = document.createElement("a");
+  organizerButton.textContent = "🛡️ Espace organisateur";
+  organizerButton.href = "organisateur.html";
+  organizerButton.style.display = "block";
+  organizerButton.style.marginTop = "12px";
+  organizerButton.style.padding = "12px";
+  organizerButton.style.background = "#174c35";
+  organizerButton.style.color = "white";
+  organizerButton.style.textAlign = "center";
+  organizerButton.style.textDecoration = "none";
+  organizerButton.style.borderRadius = "9px";
+  card.appendChild(organizerButton);
+    }
     
     if (membership.role === "participant") {
   card.appendChild(declareButton);
