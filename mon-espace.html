@@ -78,7 +78,7 @@
 
 <p id="joinMessage"></p>
 
-  <a href="declarer-prise.html">Déclarer une prise</a>
+  <a href="#" id="declareButton">Déclarer une prise</a>
   <a class="secondary" href="index.html">Retour à l'accueil</a>
   <button id="logout">Se déconnecter</button>
   <p id="message"></p>
@@ -176,7 +176,6 @@ const card = document.createElement("div");
       "Mon rôle : " + membership.role;
 
     const declareButton = document.createElement("a");
-    declareButton.href =
     declareButton.href = "declarer-prise.html?competition_id=" + encodeURIComponent(membership.competition_id);
     declareButton.style.display = "block";
     declareButton.style.marginTop = "12px";
