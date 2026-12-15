@@ -104,7 +104,16 @@ if (profilesError) {
     message.textContent = "Aucune compétition organisée.";
     return;
   }
+const { data: validatedCatches, error: validatedError } = await client
+  .from("catches")
+  .select("user_id, points")
+  .eq("competition_id", competitionId)
+  .eq("status", "validated");
 
+if (validatedError) {
+  message.textContent = "Erreur prises validées : " + validatedError.message;
+  return;
+}
   area.innerHTML = "";
   const participantsTitle = document.createElement("h2");
 participantsTitle.textContent = "👥 Participants inscrits";
@@ -116,7 +125,18 @@ const participantsList = document.createElement("div");
   participant.textContent = profile.display_name || "Participant sans nom";
   participantsList.appendChild(participant);
 });
+  const participantCatches = (validatedCatches || []).filter(
+  c => c.user_id === profile.user_id
+);
 
+const totalPoints = participantCatches.reduce(
+  (sum, c) => sum + (Number(c.points) || 0), 0
+);
+
+const stats = document.createElement("small");
+stats.textContent = ` — ${participantCatches.length} prise(s) validée(s) · ${totalPoints} points`;
+participant.appendChild(stats);
+ 
 area.appendChild(participantsTitle);
 area.appendChild(participantsList);
   let total = 0;
