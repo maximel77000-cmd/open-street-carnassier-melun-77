@@ -139,7 +139,35 @@ participant.appendChild(stats);
 });
  
 area.appendChild(participantsTitle);
-area.appendChild(participantsList);
+area.appendChild(participantsList);const rankingTitle = document.createElement("h2");
+rankingTitle.textContent = "🏆 Classement des participants";
+
+const rankingList = document.createElement("div");
+
+const ranking = (profiles || []).map(profile => {
+  const catches = (validatedCatches || []).filter(
+    c => c.user_id === profile.user_id
+  );
+
+  return {
+    name: profile.display_name || "Participant sans nom",
+    count: catches.length,
+    points: catches.reduce(
+      (sum, c) => sum + (Number(c.points) || 0), 0
+    )
+  };
+});
+
+ranking.sort((a, b) => b.points - a.points);
+
+ranking.forEach((player, index) => {
+  const line = document.createElement("p");
+  line.textContent = `${index + 1}. ${player.name} — ${player.points} points (${player.count} prise(s))`;
+  rankingList.appendChild(line);
+});
+
+area.appendChild(rankingTitle);
+area.appendChild(rankingList);
   let total = 0;
 
   for (const membership of memberships) {
