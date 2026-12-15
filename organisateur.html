@@ -76,6 +76,29 @@ async function loadCatches() {
     message.textContent = "Erreur : " + memberError.message;
     return;
   }
+  const competitionId = memberships[0].competition_id;
+  const { data: participants, error: participantsError } =
+  await client
+    .from("memberships")
+    .select("user_id")
+    .eq("competition_id", competitionId)
+    .eq("role", "participant");
+
+if (participantsError) {
+  message.textContent = "Erreur participants : " + participantsError.message;
+  return;
+}
+  const participantIds = (participants || []).map(p => p.user_id);
+
+const { data: profiles, error: profilesError } = await client
+  .from("profiles")
+  .select("user_id, display_name")
+  .in("user_id", participantIds);
+
+if (profilesError) {
+  message.textContent = "Erreur profils : " + profilesError.message;
+  return;
+}
 
   if (!memberships || memberships.length === 0) {
     message.textContent = "Aucune compétition organisée.";
@@ -83,6 +106,19 @@ async function loadCatches() {
   }
 
   area.innerHTML = "";
+  const participantsTitle = document.createElement("h2");
+participantsTitle.textContent = "👥 Participants inscrits";
+
+const participantsList = document.createElement("div");
+
+(profiles || []).forEach(profile => {
+  const participant = document.createElement("p");
+  participant.textContent = profile.display_name || "Participant sans nom";
+  participantsList.appendChild(participant);
+});
+
+area.appendChild(participantsTitle);
+area.appendChild(participantsList);
   let total = 0;
 
   for (const membership of memberships) {
