@@ -92,6 +92,7 @@ const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     detectSessionInUrl: true
   }
 });
+  const competitionId = new URLSearchParams(window.location.search).get("competition_id");
   let latitude = null;
 let longitude = null;
 
@@ -246,8 +247,8 @@ console.log("Points calculés :", points);
     "Points estimés : " + (length > 0 ? points + " points" : "—");
 };
 
-document.getElementById("species").addEventListener("change", updatePoints);
-document.getElementById("length").addEventListener("input", updatePoints);
+document.getElementById("species").addEventListener("change", window.updatePoints );
+document.getElementById("length").addEventListener("input", window.updatePoints );
 </script>
 </body>
 </html>
