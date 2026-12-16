@@ -229,6 +229,9 @@ console.log("Points calculés :", points);
 
     message.textContent = "Optimisation de la photo...";
     const compressedPhoto = await compressPhoto(file);
+    message.textContent = "Test compression : " +
+  (compressedPhoto.size / 1024 / 1024).toFixed(2) + " Mo";
+return;
 message.textContent = "Photo optimisée : " +
   (compressedPhoto.size / 1024 / 1024).toFixed(2) + " Mo";
     if (compressedPhoto.size > 5 * 1024 * 1024) {
