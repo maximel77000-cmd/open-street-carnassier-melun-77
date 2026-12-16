@@ -84,6 +84,7 @@ async function loadCatches() {
       .select("competition_id")
       .eq("user_id", session.user.id)
       .eq("role", "organizer");
+  console.log("Résultat memberships :", memberships, memberError);
 
   if (memberError) {
     message.textContent = "Erreur : " + memberError.message;
