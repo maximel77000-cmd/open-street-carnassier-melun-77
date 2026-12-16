@@ -66,11 +66,12 @@ const client = supabase.createClient(
 );
 
 async function loadCatches() {
+  console.log("Début du chargement organisateur");
   const message = document.getElementById("message");
   const area = document.getElementById("catches");
 
   const { data: { session } } = await client.auth.getSession();
-
+  console.log("Session récupérée :", !!session);
   if (!session) {
     window.location.href = "connexion.html";
     return;
