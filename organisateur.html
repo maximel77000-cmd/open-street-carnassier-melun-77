@@ -103,12 +103,6 @@ previewButton.onclick = async function() {
   photoMessage.textContent = "Comptage des photos en cours...";
 
   try {
-    const { data, error } = await client.functions.invoke(
-      "delete-competition-photos",
-      {
-        body: { competition_id: competitionId }
-      }
-    );
 const { data, error } = await client.functions.invoke(
   "delete-competition-photos",
   {
