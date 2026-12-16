@@ -7,63 +7,136 @@
 <title>Classement - OPEN STREET CARNASSIER MELUN - 77</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root {
+  --night: #07182B;
+  --deep: #123B63;
+  --blue: #28A9D8;
+  --white: #FFFFFF;
+  --muted: #C5D4E2;
+}
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: 20px;
-  background: #10251c;
-  color: white;
+  padding: 24px 16px;
+  min-height: 100vh;
+  background: linear-gradient(160deg, #123B63, #07182B 55%);
+  color: var(--white);
   font-family: Arial, sans-serif;
 }
 .container {
+  width: 100%;
   max-width: 650px;
   margin: auto;
 }
-h1 { text-align: center; color: #b7edbd; }
-.subtitle { text-align: center; color: #ddd; }
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.logo {
+  width: 145px;
+  height: 145px;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+h1 {
+  margin: 8px 0;
+  color: var(--white);
+  font-size: 27px;
+  letter-spacing: 1px;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .card {
-  background: #1d3b2d;
-  padding: 16px;
-  margin: 12px 0;
-  border-radius: 12px;
+  background: rgba(18, 59, 99, 0.95);
+  border: 1px solid rgba(40, 169, 216, 0.3);
+  padding: 18px;
+  margin: 14px 0;
+  border-radius: 15px;
+  box-shadow: 0 5px 16px rgba(0,0,0,0.2);
 }
 .rank {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--blue);
+}
+.card h2 {
+  margin: 10px 0;
+  font-size: 21px;
+}
+.card p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.points {
   font-size: 23px;
   font-weight: bold;
-  color: #b7edbd;
+  color: var(--white);
+  margin-top: 8px;
 }
-.points { font-size: 21px; font-weight: bold; }
+.details {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.18);
+}
+.details p {
+  margin: 7px 0;
+  font-size: 14px;
+}
 button, .back {
   display: block;
   width: 100%;
-  box-sizing: border-box;
-  padding: 14px;
-  margin-top: 15px;
+  padding: 15px;
+  margin-top: 14px;
   border: 0;
-  border-radius: 9px;
-  background: #b7edbd;
-  color: #10251c;
+  border-radius: 11px;
+  background: var(--blue);
+  color: var(--night);
   font-weight: bold;
   text-align: center;
   text-decoration: none;
   font-size: 16px;
+  cursor: pointer;
+}
+button:active, .back:active {
+  opacity: 0.8;
+}
+.back {
+  background: transparent;
+  border: 1px solid var(--blue);
+  color: var(--white);
 }
 #message {
   text-align: center;
-  margin: 20px 0;
-  color: #ffe4a3;
+  margin: 22px 0;
+  padding: 14px;
+  color: #DCEEFF;
+  background: rgba(18,59,99,0.7);
+  border-radius: 10px;
+  line-height: 1.5;
 }
 </style>
 </head>
 <body>
 <div class="container">
 
-<h1>🏆 CLASSEMENT</h1>
-<p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
+<div class="header">
+  <img
+    class="logo"
+    src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png"
+    alt="Logo OPEN STREET CARNASSIER MELUN"
+  >
+  <h1>🏆 CLASSEMENT</h1>
+  <p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
+</div>
 
 <div id="message">Chargement du classement...</div>
 <div id="ranking"></div>
 
-<button onclick="loadRanking()">Actualiser</button>
+<button onclick="loadRanking()">Actualiser le classement</button>
 <a class="back" href="mon-espace.html">Retour à mon espace</a>
 
 </div>
@@ -95,85 +168,87 @@ async function loadRanking() {
       message.textContent = "Connecte-toi pour voir le classement.";
       return;
     }
+
     if (!competitionId) {
       message.textContent = "Compétition introuvable.";
       return;
     }
-    
-const userId = sessionData.session.user.id;
 
-const { data: membership, error: membershipError } = await client
-  .from("memberships")
-  .select("role")
-  .eq("user_id", userId)
-  .eq("competition_id", competitionId)
-  .maybeSingle();
+    const userId = sessionData.session.user.id;
 
-if (membershipError) throw membershipError;
+    const { data: membership, error: membershipError } = await client
+      .from("memberships")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("competition_id", competitionId)
+      .maybeSingle();
 
-if (!membership) {
-  message.textContent = "Tu n'es pas inscrit à cette compétition.";
-  return;
-}
+    if (membershipError) throw membershipError;
+
+    if (!membership) {
+      message.textContent = "Tu n'es pas inscrit à cette compétition.";
+      return;
+    }
+
     const isOrganizer = membership.role === "organizer";
-    
-const { data: competition, error: competitionError } = await client
-  .from("competitions")
-  .select("ends_at")
-  .eq("id", competitionId)
-  .single();
 
-if (competitionError) throw competitionError;
-if (!competition.ends_at && !isOrganizer) {
-  message.textContent =
-    "Les horaires de la compétition ne sont pas encore configurés.";
-  return;
-}
+    const { data: competition, error: competitionError } = await client
+      .from("competitions")
+      .select("ends_at")
+      .eq("id", competitionId)
+      .single();
 
-if (!competition.ends_at && isOrganizer) {
-  // L'organisateur peut consulter le classement sans horaires configurés.
-} else {
-  const endsAt = new Date(competition.ends_at);
-  const now = new Date();
+    if (competitionError) throw competitionError;
 
-  const hideRanking =
-    now >= new Date(endsAt.getTime() - 60 * 60 * 1000) &&
-    now < new Date(endsAt.getTime() + 30 * 60 * 1000);
+    if (!competition.ends_at && !isOrganizer) {
+      message.textContent =
+        "Les horaires de la compétition ne sont pas encore configurés.";
+      return;
+    }
 
-  if (hideRanking && !isOrganizer) {
-    message.textContent =
-      "Le classement est temporairement masqué. Rendez-vous à 17h30 pour le dévoilement final !";
-    return;
-  }
-}
+    if (competition.ends_at) {
+      const endsAt = new Date(competition.ends_at);
+      const now = new Date();
+
+      const hideRanking =
+        now >= new Date(endsAt.getTime() - 60 * 60 * 1000) &&
+        now < new Date(endsAt.getTime() + 30 * 60 * 1000);
+
+      if (hideRanking && !isOrganizer) {
+        message.textContent =
+          "Le classement est temporairement masqué. Rendez-vous à 17h30 pour le dévoilement final !";
+        return;
+      }
+    }
 
     const { data, error } = await client.rpc(
-  "get_competition_leaderboard_secure",
-  {
-    p_competition_id: competitionId
-  }
-);
+      "get_competition_leaderboard_secure",
+      {
+        p_competition_id: competitionId
+      }
+    );
 
-console.log("Résultat classement :", data);
-console.log("Erreur classement :", error);
+    console.log("Résultat classement :", data);
+    console.log("Erreur classement :", error);
 
-if (error) throw error;
+    if (error) throw error;
 
     if (!data || data.length === 0) {
-      message.textContent =
-        "Aucune prise validée pour le moment.";
+      message.textContent = "Aucune prise validée pour le moment.";
       return;
     }
 
     message.textContent = data.length + " pêcheur(s) classé(s).";
 
     const { data: catches, error: catchesError } = await client
-  .rpc("get_competition_validated_catches_secure", {
-    p_competition_id: competitionId
-  });
+      .rpc("get_competition_validated_catches_secure", {
+        p_competition_id: competitionId
+      });
 
-if (catchesError) throw catchesError;
+    if (catchesError) throw catchesError;
+
     console.log("Prises récupérées :", catches);
+
     data.forEach((item, index) => {
       const card = document.createElement("div");
       card.className = "card";
@@ -193,19 +268,20 @@ if (catchesError) throw catchesError;
       points.textContent = item.total_points + " points";
 
       const details = document.createElement("div");
-details.style.marginTop = "12px";
+      details.className = "details";
 
-const fishermanCatches = catches.filter(
-  c => c.user_id === item.user_id
-);
+      const fishermanCatches = catches.filter(
+        c => c.user_id === item.user_id
+      );
 
-fishermanCatches.forEach(c => {
-  const line = document.createElement("p");
-  line.textContent =
-    c.species + " — " + c.length_cm + " cm — " +
-    c.points + " points";
-  details.appendChild(line);
-});
+      fishermanCatches.forEach(c => {
+        const line = document.createElement("p");
+        line.textContent =
+          c.species + " — " + c.length_cm + " cm — " +
+          c.points + " points";
+        details.appendChild(line);
+      });
+
       card.append(rank, name, fish, points, details);
       ranking.appendChild(card);
     });
