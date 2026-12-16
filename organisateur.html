@@ -105,7 +105,15 @@ previewButton.onclick = async function() {
         body: { competition_id: competitionId }
       }
     );
-
+const { data, error } = await client.functions.invoke(
+  "delete-competition-photos",
+  {
+    body: { competition_id: competitionId },
+    headers: {
+      Authorization: `Bearer ${session.access_token}`
+    }
+  }
+);
     if (error) throw error;
 
     if (!data || !data.success) {
