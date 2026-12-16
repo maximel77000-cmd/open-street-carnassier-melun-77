@@ -230,7 +230,7 @@ console.log("Points calculés :", points);
 
     message.textContent = "Optimisation de la photo...";
     const compressedPhoto = await compressPhoto(file);
-
+console.log("Poids après compression :", (compressedPhoto.size / 1024 / 1024).toFixed(2), "Mo");
     if (compressedPhoto.size > 5 * 1024 * 1024) {
       message.textContent = "La photo dépasse encore 5 Mo.";
       return;
