@@ -43,6 +43,16 @@ button {
 <main>
 <h1>ESPACE ORGANISATEUR</h1>
 <p id="message">Chargement des prises...</p>
+  <div class="card">
+  <h2>🗑️ Gestion des photos</h2>
+  <p>Les prises, longueurs et classements seront conservés.</p>
+
+  <button id="previewPhotos">
+    Prévisualiser les photos à supprimer
+  </button>
+
+  <p id="photoMessage"></p>
+  </div>
 <div id="catches"></div>
 </main>
 
@@ -81,6 +91,36 @@ async function loadCatches() {
     return;
   }
   const competitionId = memberships[0].competition_id;
+  const previewButton = document.getElementById("previewPhotos");
+
+previewButton.onclick = async function() {
+  const photoMessage = document.getElementById("photoMessage");
+  previewButton.disabled = true;
+  photoMessage.textContent = "Comptage des photos en cours...";
+
+  try {
+    const { data, error } = await client.functions.invoke(
+      "delete-competition-photos",
+      {
+        body: { competition_id: competitionId }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Comptage impossible.");
+    }
+
+    photoMessage.textContent =
+      data.photo_count + " photo(s) concernée(s). Aucune photo supprimée.";
+
+  } catch (error) {
+    photoMessage.textContent = "Erreur : " + error.message;
+  } finally {
+    previewButton.disabled = false;
+  }
+};
   const { data: participants, error: participantsError } =
   await client
     .from("memberships")
