@@ -1,49 +1,143 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espace organisateur</title>
+<meta name="theme-color" content="#07182B">
+<title>Espace organisateur - OPEN STREET CARNASSIER MELUN</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  padding: 20px;
-  background: #edf3ee;
+  padding: 20px 16px;
+  min-height: 100vh;
+  background: linear-gradient(145deg, #07182B, #123B63);
   font-family: Arial, sans-serif;
-  color: #173c2b;
+  color: white;
 }
+
 main {
   max-width: 650px;
   margin: auto;
+  padding-bottom: 30px;
 }
-h1 { text-align: center; }
+
+.logo {
+  display: block;
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  margin: 10px auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 25px;
+}
+
+h2 {
+  color: #8EDCFA;
+  font-size: 20px;
+}
+
+p {
+  line-height: 1.5;
+}
+
+#message {
+  text-align: center;
+  color: #FFD28A;
+}
+
 .card {
-  background: white;
-  padding: 16px;
+  background: #123B63;
+  border: 1px solid #315B7B;
+  padding: 18px;
   margin: 15px 0;
-  border-radius: 12px;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.2);
+  overflow-wrap: anywhere;
 }
-img {
+
+.card img {
+  display: block;
   width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 12px auto;
   border-radius: 10px;
 }
+
 button {
-  padding: 12px;
+  padding: 13px 18px;
   margin: 5px;
   border: 0;
-  border-radius: 8px;
-  color: white;
-  background: #176b3a;
+  border-radius: 9px;
+  color: #07182B;
+  background: #28A9D8;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
 }
-.reject { background: #a52c2c; }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reject {
+  background: #C94C59;
+  color: white;
+}
+
+#previewPhotos {
+  width: 100%;
+  margin: 10px 0;
+}
+
+#photoMessage {
+  color: #8EDCFA;
+  overflow-wrap: anywhere;
+}
+
+#catches > h2 {
+  margin-top: 30px;
+}
+
+#catches > div:not(.card) {
+  background: #07182B;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+#catches > div:not(.card) p {
+  border-bottom: 1px solid #315B7B;
+  padding: 8px 0;
+}
 </style>
 </head>
+
 <body>
 <main>
+
+<img
+  class="logo"
+  src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png"
+  alt="Logo OPEN STREET CARNASSIER MELUN"
+>
+
 <h1>ESPACE ORGANISATEUR</h1>
+
 <p id="message">Chargement des prises...</p>
-  <div class="card">
+
+<div class="card">
   <h2>🗑️ Gestion des photos</h2>
   <p>Les prises, longueurs et classements seront conservés.</p>
 
@@ -52,8 +146,10 @@ button {
   </button>
 
   <p id="photoMessage"></p>
-  </div>
+</div>
+
 <div id="catches"></div>
+
 </main>
 
 <script>
@@ -69,16 +165,19 @@ async function loadCatches() {
   const message = document.getElementById("message");
   message.textContent = "Étape 1 : démarrage du chargement...";
   console.log("Début du chargement organisateur");
+
   const area = document.getElementById("catches");
 
   const { data: { session } } = await client.auth.getSession();
   console.log("Session récupérée :", !!session);
   message.textContent = "Étape 2 : session récupérée.";
+
   if (!session) {
     console.log("Aucune session détectée");
     window.location.href = "connexion.html";
     return;
   }
+
   console.log("Session valide, recherche des compétitions");
 
   const { data: memberships, error: memberError } =
@@ -86,136 +185,153 @@ async function loadCatches() {
       .select("competition_id")
       .eq("user_id", session.user.id)
       .eq("role", "organizer");
+
   console.log("Résultat memberships :", memberships, memberError);
 
   if (memberError) {
     message.textContent = "Erreur : " + memberError.message;
     return;
   }
+
   if (!memberships || memberships.length === 0) {
     message.textContent = "Aucune compétition organisée.";
     return;
   }
+
   const competitionId = memberships[0].competition_id;
+
   const previewButton = document.getElementById("previewPhotos");
 
-previewButton.onclick = async function() {
-  const photoMessage = document.getElementById("photoMessage");
-  previewButton.disabled = true;
-  photoMessage.textContent = "Comptage des photos en cours...";
+  previewButton.onclick = async function() {
+    const photoMessage = document.getElementById("photoMessage");
+    previewButton.disabled = true;
+    photoMessage.textContent = "Comptage des photos en cours...";
 
-  try {
-const { data, error } = await client.functions.invoke(
-  "delete-competition-photos",
-  {
-    body: { competition_id: competitionId },
-    headers: {
-      Authorization: `Bearer ${session.access_token}`
+    try {
+      const { data, error } = await client.functions.invoke(
+        "delete-competition-photos",
+        {
+          body: { competition_id: competitionId },
+          headers: {
+            Authorization: `Bearer ${session.access_token}`
+          }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || !data.success) {
+        throw new Error(data?.error || "Comptage impossible.");
+      }
+
+      photoMessage.textContent =
+        data.photo_count + " photo(s) concernée(s). Aucune photo supprimée.";
+
+    } catch (error) {
+      photoMessage.textContent = "Erreur : " + error.message;
+    } finally {
+      previewButton.disabled = false;
     }
-  }
-);
-    if (error) throw error;
+  };
 
-    if (!data || !data.success) {
-      throw new Error(data?.error || "Comptage impossible.");
-    }
-
-    photoMessage.textContent =
-      data.photo_count + " photo(s) concernée(s). Aucune photo supprimée.";
-
-  } catch (error) {
-    photoMessage.textContent = "Erreur : " + error.message;
-  } finally {
-    previewButton.disabled = false;
-  }
-};
   const { data: participants, error: participantsError } =
-  await client
-    .from("memberships")
-    .select("user_id")
-    .eq("competition_id", competitionId)
-    .eq("role", "participant");
-console.log("Résultat participants :", participants, participantsError);
-if (participantsError) {
-  message.textContent = "Erreur participants : " + participantsError.message;
-  return;
-}
+    await client
+      .from("memberships")
+      .select("user_id")
+      .eq("competition_id", competitionId)
+      .eq("role", "participant");
+
+  console.log("Résultat participants :", participants, participantsError);
+
+  if (participantsError) {
+    message.textContent = "Erreur participants : " + participantsError.message;
+    return;
+  }
+
   const participantIds = (participants || []).map(p => p.user_id);
 
-const { data: profiles, error: profilesError } = await client
-  .from("profiles")
-  .select("user_id, display_name")
-  .in("user_id", participantIds);
+  const { data: profiles, error: profilesError } = await client
+    .from("profiles")
+    .select("user_id, display_name")
+    .in("user_id", participantIds);
 
-if (profilesError) {
-  message.textContent = "Erreur profils : " + profilesError.message;
-  return;
-}
+  if (profilesError) {
+    message.textContent = "Erreur profils : " + profilesError.message;
+    return;
+  }
 
-  
-const { data: validatedCatches, error: validatedError } = await client
-  .from("catches")
-  .select("user_id, points")
-  .eq("competition_id", competitionId)
-  .eq("status", "validated");
+  const { data: validatedCatches, error: validatedError } = await client
+    .from("catches")
+    .select("user_id, points")
+    .eq("competition_id", competitionId)
+    .eq("status", "validated");
 
-if (validatedError) {
-  message.textContent = "Erreur prises validées : " + validatedError.message;
-  return;
-}
+  if (validatedError) {
+    message.textContent = "Erreur prises validées : " + validatedError.message;
+    return;
+  }
+
   area.innerHTML = "";
+
   const participantsTitle = document.createElement("h2");
-participantsTitle.textContent = "👥 Participants inscrits";
+  participantsTitle.textContent = "👥 Participants inscrits";
 
-const participantsList = document.createElement("div");
+  const participantsList = document.createElement("div");
 
-(profiles || []).forEach(profile => {
-  const participant = document.createElement("p");
-  participant.textContent = profile.display_name || "Participant sans nom";
-  participantsList.appendChild(participant);
-  const participantCatches = (validatedCatches || []).filter(
-  c => c.user_id === profile.user_id
-);
+  (profiles || []).forEach(profile => {
+    const participant = document.createElement("p");
+    participant.textContent = profile.display_name || "Participant sans nom";
 
-const totalPoints = participantCatches.reduce(
-  (sum, c) => sum + (Number(c.points) || 0), 0
-);
+    const participantCatches = (validatedCatches || []).filter(
+      c => c.user_id === profile.user_id
+    );
 
-const stats = document.createElement("small");
-stats.textContent = ` — ${participantCatches.length} prise(s) validée(s) · ${totalPoints} points`;
-participant.appendChild(stats);
-});
- 
-area.appendChild(participantsTitle);
-area.appendChild(participantsList);const rankingTitle = document.createElement("h2");
-rankingTitle.textContent = "🏆 Classement des participants";
-
-const rankingList = document.createElement("div");
-
-const ranking = (profiles || []).map(profile => {
-  const catches = (validatedCatches || []).filter(
-    c => c.user_id === profile.user_id
-  );
-
-  return {
-    name: profile.display_name || "Participant sans nom",
-    count: catches.length,
-    points: catches.reduce(
+    const totalPoints = participantCatches.reduce(
       (sum, c) => sum + (Number(c.points) || 0), 0
-    )
-  };
-});
+    );
 
-ranking.sort((a, b) => b.points - a.points);
+    const stats = document.createElement("small");
+    stats.textContent =
+      ` — ${participantCatches.length} prise(s) validée(s) · ${totalPoints} points`;
 
-ranking.forEach((player, index) => {
-  const line = document.createElement("p");
-  line.textContent = `${index + 1}. ${player.name} — ${player.points} points (${player.count} prise(s))`;
-  rankingList.appendChild(line);
-});
+    participant.appendChild(stats);
+    participantsList.appendChild(participant);
+  });
 
-area.appendChild(rankingTitle);
-area.appendChild(rankingList);
+  area.appendChild(participantsTitle);
+  area.appendChild(participantsList);
+
+  const rankingTitle = document.createElement("h2");
+  rankingTitle.textContent = "🏆 Classement des participants";
+
+  const rankingList = document.createElement("div");
+
+  const ranking = (profiles || []).map(profile => {
+    const catches = (validatedCatches || []).filter(
+      c => c.user_id === profile.user_id
+    );
+
+    return {
+      name: profile.display_name || "Participant sans nom",
+      count: catches.length,
+      points: catches.reduce(
+        (sum, c) => sum + (Number(c.points) || 0), 0
+      )
+    };
+  });
+
+  ranking.sort((a, b) => b.points - a.points);
+
+  ranking.forEach((player, index) => {
+    const line = document.createElement("p");
+    line.textContent =
+      `${index + 1}. ${player.name} — ${player.points} points (${player.count} prise(s))`;
+    rankingList.appendChild(line);
+  });
+
+  area.appendChild(rankingTitle);
+  area.appendChild(rankingList);
+
   let total = 0;
 
   for (const membership of memberships) {
@@ -244,20 +360,20 @@ area.appendChild(rankingList);
 
       const photo = document.createElement("img");
 
-const { data: photoData, error: photoError } =
-  await client.storage
-    .from("catch-photos")
-    .createSignedUrl(item.photo_path, 3600);
+      const { data: photoData, error: photoError } =
+        await client.storage
+          .from("catch-photos")
+          .createSignedUrl(item.photo_path, 3600);
 
-if (photoError) {
-  photo.alt = "Photo indisponible";
-  photo.insertAdjacentText("afterend", "Impossible de charger la photo.");
-} else {
-  photo.src = photoData.signedUrl;
-  photo.alt = "Photo de la prise";
-  photo.style.width = "100%";
-  photo.style.maxWidth = "500px";
-}
+      if (photoError) {
+        photo.alt = "Photo indisponible";
+        photo.insertAdjacentText("afterend", "Impossible de charger la photo.");
+      } else {
+        photo.src = photoData.signedUrl;
+        photo.alt = "Photo de la prise";
+        photo.style.width = "100%";
+        photo.style.maxWidth = "500px";
+      }
 
       const approve = document.createElement("button");
       approve.textContent = "Valider";
@@ -304,4 +420,4 @@ if (photoError) {
 loadCatches();
 </script>
 </body>
-  </html>
+</html>
