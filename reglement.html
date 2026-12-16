@@ -4,67 +4,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Règlement - OPEN STREET CARNASSIER MELUN</title>
+<meta name="theme-color" content="#07182B">
+<title>Règlement - OPEN STREET CARNASSIER MELUN - 77</title>
+
 <style>
+:root {
+  --night: #07182B;
+  --deep: #123B63;
+  --blue: #28A9D8;
+  --white: #FFFFFF;
+  --muted: #C5D4E2;
+}
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
-  padding: 16px;
-  background: #edf2ee;
-  color: #20372a;
+  padding: 18px 14px;
+  background: linear-gradient(160deg, #123B63, #07182B 55%);
+  color: var(--white);
   font-family: Arial, sans-serif;
   line-height: 1.6;
 }
+
+.container {
+  width: 100%;
+  max-width: 750px;
+  margin: auto;
+}
+
 header, section {
-  background: white;
-  padding: 18px;
+  background: rgba(18, 59, 99, 0.95);
+  border: 1px solid rgba(40, 169, 216, 0.25);
+  padding: 19px;
   margin-bottom: 15px;
-  border-radius: 12px;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(0,0,0,0.18);
 }
+
 header {
-  background: #174c35;
-  color: white;
   text-align: center;
+  padding: 25px 18px;
 }
-h1 { font-size: 23px; }
-h2 { color: #17613d; font-size: 19px; }
-ul { padding-left: 20px; }
-li { margin-bottom: 8px; }
+
+.logo {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: 23px;
+  line-height: 1.35;
+  margin: 8px 0;
+}
+
+h2 {
+  color: var(--blue);
+  font-size: 19px;
+  margin-top: 0;
+  line-height: 1.4;
+}
+
+header p {
+  color: var(--muted);
+  margin: 5px 0;
+}
+
+ul {
+  padding-left: 21px;
+}
+
+li {
+  margin-bottom: 9px;
+}
+
+p {
+  color: #E1EAF2;
+}
+
+strong {
+  color: var(--white);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
+
 td, th {
-  border: 1px solid #d5ded7;
-  padding: 9px 5px;
+  border: 1px solid rgba(197, 212, 226, 0.25);
+  padding: 10px 7px;
   text-align: left;
 }
+
 th {
-  background: #e7f3eb;
+  background: #07182B;
+  color: var(--blue);
 }
+
+td {
+  color: #E1EAF2;
+}
+
 .note {
-  background: #e7f3eb;
-  padding: 12px;
+  background: rgba(40, 169, 216, 0.12);
+  border-left: 4px solid var(--blue);
+  padding: 13px;
   border-radius: 8px;
+  margin-top: 15px;
 }
+
 a {
   display: block;
-  padding: 13px;
-  background: #174c35;
-  color: white;
+  padding: 15px;
+  background: var(--blue);
+  color: var(--night);
   text-align: center;
   text-decoration: none;
-  border-radius: 9px;
-  margin-top: 15px;
+  border-radius: 11px;
+  margin: 18px 0 8px;
+  font-weight: bold;
+}
+
+a:active {
+  opacity: 0.8;
+}
+
+@media (max-width: 380px) {
+  table { font-size: 12px; }
+  td, th { padding: 8px 4px; }
 }
 </style>
 </head>
+
 <body>
+<div class="container">
 
 <header>
-<h1>OPEN STREET CARNASSIER MELUN - 77</h1>
-<p>Règlement officiel de la compétition</p>
-<p>Les Anguilles Melunaises</p>
+  <img
+    class="logo"
+    src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png"
+    alt="Logo OPEN STREET CARNASSIER MELUN"
+  >
+  <h1>OPEN STREET CARNASSIER MELUN - 77</h1>
+  <p>Règlement officiel de la compétition</p>
+  <p><strong>Les Anguilles Melunaises</strong></p>
 </header>
 
 <section>
@@ -163,6 +251,6 @@ Petit Bras + Île Saint-Étienne côté Petit Bras + Almont</p>
 
 <a href="mon-espace.html">Retour à mon espace</a>
 
+</div>
 </body>
-  </html>
-  
+</html>
