@@ -73,9 +73,11 @@ async function loadCatches() {
   const { data: { session } } = await client.auth.getSession();
   console.log("Session récupérée :", !!session);
   if (!session) {
+    console.log("Aucune session détectée");
     window.location.href = "connexion.html";
     return;
   }
+  console.log("Session valide, recherche des compétitions");
 
   const { data: memberships, error: memberError } =
     await client.from("memberships")
