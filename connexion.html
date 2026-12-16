@@ -1,96 +1,191 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07182B">
   <title>Connexion - OPEN STREET CARNASSIER MELUN</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      padding: 25px;
+      padding: 24px;
       min-height: 100vh;
-      background: #101914;
+      background: linear-gradient(145deg, #07182B, #123B63);
       color: white;
       font-family: Arial, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+
     main {
       width: 100%;
-      max-width: 380px;
+      max-width: 420px;
+      padding: 30px 24px;
       text-align: center;
+      background: rgba(18, 59, 99, 0.92);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      box-shadow: 0 15px 45px rgba(0,0,0,0.35);
     }
+
+    .logo {
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: 25px;
+      line-height: 1.25;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      margin: 18px 0;
+      color: #28A9D8;
+      font-size: 21px;
+    }
+
     input, button {
       width: 100%;
-      box-sizing: border-box;
-      padding: 15px;
+      padding: 16px;
       margin-top: 14px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 16px;
     }
-    input { border: 1px solid #8cae91; }
+
+    input {
+      border: 1px solid #47718F;
+      background: #07182B;
+      color: white;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #28A9D8;
+      box-shadow: 0 0 0 2px rgba(40,169,216,0.2);
+    }
+
+    input::placeholder {
+      color: #A9BDCE;
+    }
+
     button {
       border: 0;
-      background: #287348;
-      color: white;
+      background: #28A9D8;
+      color: #07182B;
       font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
     }
-    a { color: #b6cbb9; }
-    #message { color: #ffd28a; }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    a {
+      color: #8EDCFA;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    #message {
+      color: #FFD28A;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      margin-top: 24px;
+      font-size: 14px;
+    }
   </style>
 </head>
+
 <body>
 <main>
+
+  <img
+    class="logo"
+    src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png"
+    alt="Logo OPEN STREET CARNASSIER MELUN"
+  >
+
   <h1>OPEN STREET<br>CARNASSIER MELUN</h1>
   <h2>Connexion</h2>
 
   <form id="loginForm">
-    <input id="email" type="email" placeholder="Adresse e-mail" required>
-    <input id="password" type="password" placeholder="Mot de passe" required>
+    <input id="email" type="email"
+      placeholder="Adresse e-mail" required>
+
+    <input id="password" type="password"
+      placeholder="Mot de passe" required>
+
     <button type="submit">Se connecter</button>
   </form>
 
   <p id="message"></p>
+
   <p>
-  <a href="#" id="forgotPassword">Mot de passe oublié ?</a>
+    <a href="#" id="forgotPassword">
+      Mot de passe oublié ?
+    </a>
   </p>
-  <p><a href="index.html">Retour à l'accueil</a></p>
+
+  <p class="footer">
+    <a href="index.html">Retour à l'accueil</a>
+  </p>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
   const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
   const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
   const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
-  }
-});
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
+
   console.log("URL Supabase :", SUPABASE_URL);
 
   document.getElementById("forgotPassword").addEventListener("click", async function(event) {
-  event.preventDefault();
+    event.preventDefault();
 
-  const email = document.getElementById("email").value;
-  const message = document.getElementById("message");
+    const email = document.getElementById("email").value;
+    const message = document.getElementById("message");
 
-  if (!email) {
-    message.textContent = "Entre ton adresse e-mail avant de demander la réinitialisation.";
-    return;
-  }
+    if (!email) {
+      message.textContent = "Entre ton adresse e-mail avant de demander la réinitialisation.";
+      return;
+    }
 
-  const { error } = await client.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + "/open-street-carnassier-melun/reset-password.html"
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/open-street-carnassier-melun/reset-password.html"
+    });
+
+    message.textContent = error
+      ? "Erreur : " + error.message
+      : "Un lien de réinitialisation vient d'être envoyé par e-mail.";
   });
 
-  message.textContent = error
-    ? "Erreur : " + error.message
-    : "Un lien de réinitialisation vient d'être envoyé par e-mail.";
-});
   document.getElementById("loginForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -103,7 +198,7 @@
     });
 
     if (error) {
-     message.textContent = "Erreur : " + error.message;
+      message.textContent = "Erreur : " + error.message;
       return;
     }
 
@@ -111,4 +206,6 @@
     window.location.href = "index.html";
   });
 </script>
+
 </body>
+</html>
