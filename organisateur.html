@@ -139,7 +139,7 @@ const { data, error } = await client.functions.invoke(
     .select("user_id")
     .eq("competition_id", competitionId)
     .eq("role", "participant");
-
+console.log("Résultat participants :", participants, participantsError);
 if (participantsError) {
   message.textContent = "Erreur participants : " + participantsError.message;
   return;
