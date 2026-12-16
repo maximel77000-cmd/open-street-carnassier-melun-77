@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test compression photo</title>
+</head>
+<body>
+  <h2>Test de compression photo</h2>
+
+  <input type="file" id="photo" accept="image/*">
+  <p id="resultat">Choisis une photo.</p>
+
+  <script>
+    const input = document.getElementById("photo");
+    const resultat = document.getElementById("resultat");
+
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      if (!file) return;
+
+      resultat.textContent = "Compression en cours...";
+
+      try {
+        const image = new Image();
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          image.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxSize = 1600;
+
+            let width = image.width;
+            let height = image.height;
+
+            if (width > height && width > maxSize) {
+              height *= maxSize / width;
+              width = maxSize;
+            } else if (height > maxSize) {
+              width *= maxSize / height;
+              height = maxSize;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(image, 0, 0, width, height);
+
+            canvas.toBlob(blob => {
+              if (!blob) {
+                resultat.textContent = "Compression impossible.";
+                return;
+              }
+
+              resultat.textContent =
+                "Photo originale : " +
+                (file.size / 1024 / 1024).toFixed(2) +
+                " Mo — Photo compressée : " +
+                (blob.size / 1024 / 1024).toFixed(2) +
+                " Mo — Qualité : 85 %";
+            }, "image/jpeg", 0.85);
+          };
+
+          image.src = reader.result;
+        };
+
+        reader.readAsDataURL(file);
+      } catch (error) {
+        resultat.textContent = "Erreur : " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>
