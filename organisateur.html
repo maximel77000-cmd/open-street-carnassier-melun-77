@@ -153,6 +153,13 @@ button:disabled {
   <p id="photoMessage"></p>
 </div>
 
+<div class="card">
+  <h2>📍 Carte des prises validées</h2>
+  <p>Emplacements GPS des prises enregistrées pendant la compétition.</p>
+  <div id="catchMap" style="width:100%;height:420px;border-radius:12px;overflow:hidden;"></div>
+  <p id="mapMessage">Chargement de la carte...</p>
+</div>
+
 <div id="catches"></div>
 
 </main>
@@ -204,6 +211,42 @@ async function loadCatches() {
   }
 
   const competitionId = memberships[0].competition_id;
+    const map = L.map("catchMap").setView([48.54, 2.66], 12);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+
+  const mapMessage = document.getElementById("mapMessage");
+
+  const { data: mapCatches, error: mapError } = await client.rpc(
+    "get_organizer_catch_map",
+    { p_competition_id: competitionId }
+  );
+
+  if (mapError) {
+    mapMessage.textContent = "Erreur de chargement de la carte : " + mapError.message;
+  } else if (!mapCatches || mapCatches.length === 0) {
+    mapMessage.textContent = "Aucune prise validée avec coordonnées GPS.";
+  } else {
+    mapCatches.forEach(item => {
+      const marker = L.marker([
+        Number(item.latitude),
+        Number(item.longitude)
+      ]).addTo(map);
+
+      const popup = document.createElement("div");
+      popup.textContent =
+        item.display_name + " — " +
+        item.species + " — " +
+        item.length_cm + " cm";
+
+      marker.bindPopup(popup);
+    });
+
+    mapMessage.textContent =
+      mapCatches.length + " prise(s) affichée(s) sur la carte.";
+  }
 
   const previewButton = document.getElementById("previewPhotos");
 
