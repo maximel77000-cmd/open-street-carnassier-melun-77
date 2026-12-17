@@ -196,10 +196,13 @@
     const message = document.getElementById("message");
     message.textContent = "Connexion en cours...";
 
-    const { data, error } = await client.auth.signInWithPassword({
-      email: document.getElementById("email").value,
-      password: document.getElementById("password").value
-    });
+    const { data, error } = await client.auth.signUp({
+  email: email,
+  password: password,
+  options: {
+    emailRedirectTo: "https://maximel77000-cmd.github.io/open-street-carnassier-melun-77/index.html"
+  }
+});
 
     if (error) {
       message.textContent = "Erreur : " + error.message;
