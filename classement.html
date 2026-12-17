@@ -3,10 +3,11 @@
 <html lang="fr">
 <head>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Classement - OPEN STREET CARNASSIER MELUN - 77</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classement - OPEN STREET CARNASSIER MELUN - 77</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --night: #07182B;
@@ -123,6 +124,7 @@ button:active, .back:active {
 }
 </style>
 </head>
+
 <body>
 <div class="container">
 
@@ -203,11 +205,10 @@ async function loadRanking() {
 
     if (competitionError) throw competitionError;
 
-    if (!competition.ends_at && !isOrganizer) {
-      message.textContent =
-        "Les horaires de la compétition ne sont pas encore configurés.";
-      return;
-    }
+    // Si aucune date de fin n'est configurée,
+    // le classement reste accessible aux participants.
+    // Si une date existe, on conserve le masquage prévu
+    // avant le dévoilement final.
 
     if (competition.ends_at) {
       const endsAt = new Date(competition.ends_at);
@@ -290,6 +291,7 @@ async function loadRanking() {
     });
 
   } catch (error) {
+    console.error("Erreur classement :", error);
     message.textContent = "Erreur : " + error.message;
   }
 }
