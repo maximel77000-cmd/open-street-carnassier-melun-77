@@ -130,20 +130,6 @@
     <p id="email">Chargement...</p>
   </div>
 
-  <h2>Mes compétitions</h2>
-  <div id="competitions">Chargement...</div>
-
-  <h2>Rejoindre une compétition</h2>
-
-  <input
-    type="text"
-    id="joinCode"
-    placeholder="Code de la compétition"
-  >
-
-  <button id="joinCompetition">Rejoindre</button>
-  <p id="joinMessage"></p>
-
   <a class="secondary" href="index.html">Retour à l'accueil</a>
   <button id="logout">Se déconnecter</button>
   <p id="message"></p>
@@ -163,29 +149,6 @@ const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   }
 });
 
-document.getElementById("joinCompetition").addEventListener("click", async () => {
-  const code = document.getElementById("joinCode").value.trim();
-  const message = document.getElementById("joinMessage");
-
-  if (!code) {
-    message.textContent = "Entre le code de la compétition.";
-    return;
-  }
-
-  message.textContent = "Inscription en cours...";
-
-  const { data, error } = await client.rpc("join_competition_by_code", {
-    p_join_code: code
-  });
-
-  if (error) {
-    message.textContent = "Erreur : " + error.message;
-    return;
-  }
-
-  message.textContent = "Inscription réussie !";
-  location.reload();
-});
 
 async function loadSpace() {
   const { data: { session }, error } =
