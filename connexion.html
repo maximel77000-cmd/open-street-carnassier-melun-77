@@ -134,7 +134,11 @@
       placeholder="Mot de passe" required>
 
     <button type="submit">Se connecter</button>
-  </form>
+    </form>
+
+  <button type="button" id="createAccount">
+    Créer mon compte
+  </button>
 
   <p id="message"></p>
 
@@ -204,6 +208,40 @@
 
     message.textContent = "Connexion réussie !";
     window.location.href = "index.html";
+  });
+    document.getElementById("createAccount").addEventListener("click", async function() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+
+    if (!email || !password) {
+      message.textContent = "Entre ton adresse e-mail et choisis un mot de passe.";
+      return;
+    }
+
+    if (password.length < 8) {
+      message.textContent = "Le mot de passe doit contenir au moins 8 caractères.";
+      return;
+    }
+
+    message.textContent = "Création du compte en cours...";
+
+    const { data, error } = await client.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      message.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    if (data.session) {
+      message.textContent = "Compte créé ! Connexion en cours...";
+      window.location.href = "index.html";
+    } else {
+      message.textContent = "Compte créé ! Consulte tes e-mails pour confirmer ton adresse avant de te connecter.";
+    }
   });
 </script>
 
