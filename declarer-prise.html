@@ -2,894 +2,478 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07182B">
-  <title>Déclarer une prise - OPEN STREET CARNASSIER MELUN - 77</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px 14px;
-      background: #07182B;
-      color: #ffffff;
-      font-family: 'Roboto', sans-serif;
-    }
-
-    main {
-      width: 100%;
-      max-width: 460px;
-      margin: 0 auto;
-      padding: 22px;
-      background: #123B63;
-      border: 1px solid #28577e;
-      border-radius: 18px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.25);
-    }
-
-    .logo {
-      display: block;
-      width: 125px;
-      max-height: 125px;
-      object-fit: contain;
-      margin: 0 auto 15px;
-    }
-
-    h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 21px;
-      line-height: 1.5;
-      text-align: center;
-      margin: 0 0 25px;
-      color: #ffffff;
-    }
-
-    h1 span {
-      display: block;
-      color: #28A9D8;
-    }
-
-    label {
-      display: block;
-      margin: 18px 0 8px;
-      font-weight: 700;
-    }
-
-    select,
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #6b94b5;
-      border-radius: 9px;
-      background: #ffffff;
-      color: #102b43;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 9px;
-      background: #28A9D8;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    .secondary {
-      background: #24577f;
-      border: 1px solid #78b9df;
-    }
-
-    .save-button {
-      background: #176b4a;
-      border: 1px solid #55c99b;
-    }
-
-    #pointsPreview {
-      margin-top: 10px;
-      padding: 12px;
-      background: #07182B;
-      border-radius: 8px;
-      color: #55d5ff;
-      text-align: center;
-      font-weight: 700;
-    }
-
-    #cameraArea {
-      margin-top: 10px;
-      padding: 12px;
-      background: #07182B;
-      border-radius: 12px;
-    }
-
-    #cameraVideo,
-    #photoPreview {
-      display: block;
-      width: 100%;
-      max-height: 420px;
-      object-fit: contain;
-      background: #000000;
-      border-radius: 8px;
-    }
-
-    #cameraVideo[hidden],
-    #photoPreview[hidden],
-    button[hidden],
-    #savePhotoInfo[hidden],
-    #savePhotoButton[hidden] {
-      display: none;
-    }
-
-    #cameraStatus {
-      margin: 10px 0 0;
-      color: #b9d8ec;
-      font-size: 13px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    #gpsStatus {
-      margin-top: 9px;
-      color: #b9d8ec;
-      font-size: 14px;
-      text-align: center;
-    }
-
-    #message {
-      margin-top: 18px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #07182B;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    #savePhotoInfo {
-      font-size: 13px;
-      color: #b9d8ec;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    .help {
-      font-size: 13px;
-      color: #c6d9e8;
-      line-height: 1.5;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07182B">
+<title>Déclarer une prise - OPEN STREET CARNASSIER MELUN - 77</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px;background:#07182B;color:white;font-family:Roboto,sans-serif}
+main{width:100%;max-width:460px;margin:auto;padding:22px;background:#123B63;border:1px solid #28577e;border-radius:18px;box-shadow:0 8px 30px #0004}
+.logo{display:block;width:125px;max-height:125px;object-fit:contain;margin:0 auto 15px}
+h1{font:800 21px/1.5 Orbitron,sans-serif;text-align:center;margin:0 0 25px}
+h1 span{display:block;color:#28A9D8}
+label{display:block;margin:18px 0 8px;font-weight:700}
+select,input{width:100%;padding:14px;border:1px solid #6b94b5;border-radius:9px;background:white;color:#102b43;font-size:16px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#28A9D8;color:white;font-size:16px;font-weight:700}
+button:disabled{opacity:.55}
+.secondary{background:#24577f;border:1px solid #78b9df}
+.save-button{background:#176b4a;border:1px solid #55c99b}
+#pointsPreview,#cameraArea,#message{margin-top:12px;padding:12px;background:#07182B;border-radius:8px}
+#pointsPreview{text-align:center;color:#55d5ff;font-weight:700}
+#cameraVideo,#photoPreview{display:block;width:100%;max-height:420px;object-fit:contain;background:black;border-radius:8px}
+[hidden]{display:none!important}
+#cameraStatus,#gpsStatus,#savePhotoInfo{font-size:13px;color:#b9d8ec;line-height:1.5;text-align:center}
+.help{font-size:13px;color:#c6d9e8;line-height:1.5}
+</style>
 </head>
-
 <body>
 <main>
-  <img
-    class="logo"
-    src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png"
-    alt="Logo de la compétition"
-  >
+<img class="logo" src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png" alt="Logo de la compétition">
+<h1>OPEN STREET<span>CARNASSIER MELUN - 77</span></h1>
 
-  <h1>
-    OPEN STREET
-    <span>CARNASSIER MELUN - 77</span>
-  </h1>
+<form id="catchForm">
+<label for="species">Espèce du poisson</label>
+<select id="species" required>
+<option value="">Choisir une espèce</option>
+<option value="Brochet">Brochet</option>
+<option value="Sandre">Sandre</option>
+<option value="Perche">Perche</option>
+<option value="Silure">Silure</option>
+<option value="Chevesne">Chevesne</option>
+</select>
 
-  <form id="catchForm">
+<label for="length">Longueur en centimètres</label>
+<input id="length" type="number" min="1" max="300" step="1" placeholder="Exemple : 65" required>
 
-    <label for="species">Espèce du poisson</label>
-    <select id="species" required>
-      <option value="">Choisir une espèce</option>
-      <option value="Brochet">Brochet</option>
-      <option value="Sandre">Sandre</option>
-      <option value="Perche">Perche</option>
-      <option value="Silure">Silure</option>
-      <option value="Chevesne">Chevesne</option>
-    </select>
+<div id="pointsPreview">Points estimés : 0</div>
 
-    <label for="length">Longueur en centimètres</label>
-    <input
-      id="length"
-      type="number"
-      min="1"
-      max="300"
-      step="1"
-      placeholder="Exemple : 65"
-      required
-    >
+<label>Photo de la prise</label>
+<div id="cameraArea">
+<video id="cameraVideo" autoplay playsinline muted hidden></video>
+<canvas id="cameraCanvas" hidden></canvas>
+<img id="photoPreview" alt="Aperçu de la photo" hidden>
+<button type="button" id="startCameraButton">📷 Ouvrir la caméra</button>
+<button type="button" id="captureButton" hidden>📸 Prendre la photo</button>
+<button type="button" id="retakeButton" class="secondary" hidden>↻ Reprendre la photo</button>
+<p id="cameraStatus">Appuie sur « Ouvrir la caméra » pour photographier ton poisson.</p>
+</div>
 
-    <div id="pointsPreview">
-      Points estimés : 0
-    </div>
+<p class="help">La caméra arrière de ton téléphone sera privilégiée. La photo sera envoyée avec ta déclaration.</p>
 
-    <label>Photo de la prise</label>
+<label>Position GPS</label>
+<button type="button" id="gpsButton" class="secondary">📍 Obtenir ma position GPS</button>
+<p id="gpsStatus">Position GPS non récupérée.</p>
 
-    <div id="cameraArea">
-      <video
-        id="cameraVideo"
-        autoplay
-        playsinline
-        muted
-        hidden
-      ></video>
+<button type="submit" id="submitButton">Préparer ma prise</button>
+</form>
 
-      <canvas id="cameraCanvas" hidden></canvas>
-
-      <img
-        id="photoPreview"
-        alt="Aperçu de la photo de votre prise"
-        hidden
-      >
-
-      <button type="button" id="startCameraButton">
-        📷 Ouvrir la caméra
-      </button>
-
-      <button type="button" id="captureButton" hidden>
-        📸 Prendre la photo
-      </button>
-
-      <button type="button" id="retakeButton" class="secondary" hidden>
-        ↻ Reprendre la photo
-      </button>
-
-      <p id="cameraStatus">
-        Appuie sur « Ouvrir la caméra » pour photographier ton poisson.
-      </p>
-    </div>
-
-    <p class="help">
-      La caméra arrière de ton téléphone sera privilégiée.
-      La photo sera envoyée avec ta déclaration.
-    </p>
-
-    <label>Position GPS</label>
-
-    <button type="button" id="gpsButton" class="secondary">
-      📍 Obtenir ma position GPS
-    </button>
-
-    <p id="gpsStatus">
-      Position GPS non récupérée.
-    </p>
-
-    <button type="submit" id="submitButton">
-      Préparer ma prise
-    </button>
-  </form>
-
-  <button
-    type="button"
-    id="savePhotoButton"
-    class="save-button"
-    hidden
-  >
-    📥 Enregistrer la photo sur mon téléphone
-  </button>
-
-  <p id="savePhotoInfo" hidden>
-    Tu peux enregistrer la photo sur ton téléphone.
-    Selon ton appareil, elle sera partagée ou téléchargée.
-  </p>
-
-  <p id="message" role="status" aria-live="polite"></p>
+<button type="button" id="savePhotoButton" class="save-button" hidden>📥 Enregistrer la photo sur mon téléphone</button>
+<p id="savePhotoInfo" hidden>Tu peux enregistrer la photo sur ton téléphone. Selon ton appareil, elle sera partagée ou téléchargée.</p>
+<p id="message" role="status" aria-live="polite"></p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-  const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+"use strict";
 
-  const SUPABASE_KEY =
-    "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+const SUPABASE_URL="https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY="sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
-  const supabaseClient = window.supabase.createClient(
+const competitionId=new URLSearchParams(location.search).get("competition_id");
+
+const $=id=>document.getElementById(id);
+const message=$("message");
+const cameraVideo=$("cameraVideo");
+const cameraCanvas=$("cameraCanvas");
+const photoPreview=$("photoPreview");
+const startCameraButton=$("startCameraButton");
+const captureButton=$("captureButton");
+const retakeButton=$("retakeButton");
+const submitButton=$("submitButton");
+const savePhotoButton=$("savePhotoButton");
+
+let supabaseClient=null;
+let cameraStream=null;
+let capturedPhoto=null;
+let previewUrl=null;
+let lastPhotoToSave=null;
+let latitude=null;
+let longitude=null;
+
+function showMessage(text){
+  message.textContent=text;
+}
+
+function updatePoints(){
+  const species=$("species").value;
+  const length=Number($("length").value);
+  let points=0;
+
+  if(length>0){
+    points=length;
+    if(species==="Brochet" && length<50) points=10;
+    if(species==="Sandre" && length<40) points=10;
+  }
+
+  $("pointsPreview").textContent="Points estimés : "+points;
+  return points;
+}
+
+$("species").addEventListener("change",updatePoints);
+$("length").addEventListener("input",updatePoints);
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
+  }
+  cameraVideo.srcObject=null;
+}
+
+async function startCamera(){
+  showMessage("");
+
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $("cameraStatus").textContent="Caméra indisponible. Vérifie que la page est ouverte en HTTPS dans Chrome.";
+    return;
+  }
+
+  stopCamera();
+  startCameraButton.disabled=true;
+  $("cameraStatus").textContent="Ouverture de la caméra...";
+
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"}},
+      audio:false
+    });
+
+    cameraVideo.srcObject=cameraStream;
+    cameraVideo.hidden=false;
+    photoPreview.hidden=true;
+    startCameraButton.hidden=true;
+    captureButton.hidden=false;
+    retakeButton.hidden=true;
+
+    await cameraVideo.play();
+    $("cameraStatus").textContent="Caméra prête ! Cadre ton poisson puis prends la photo.";
+
+  }catch(error){
+    stopCamera();
+    cameraVideo.hidden=true;
+    startCameraButton.hidden=false;
+    captureButton.hidden=true;
+    $("cameraStatus").textContent="Impossible d'ouvrir la caméra. Vérifie son autorisation dans ton téléphone.";
+    console.error("Erreur caméra :",error);
+  }finally{
+    startCameraButton.disabled=false;
+  }
+}
+
+startCameraButton.addEventListener("click",startCamera);
+
+captureButton.addEventListener("click",()=>{
+  if(!cameraVideo.videoWidth){
+    $("cameraStatus").textContent="Patiente quelques secondes, la caméra démarre.";
+    return;
+  }
+
+  cameraCanvas.width=cameraVideo.videoWidth;
+  cameraCanvas.height=cameraVideo.videoHeight;
+  const context=cameraCanvas.getContext("2d");
+  context.drawImage(cameraVideo,0,0,cameraCanvas.width,cameraCanvas.height);
+
+  cameraCanvas.toBlob(blob=>{
+    if(!blob){
+      $("cameraStatus").textContent="Impossible de créer la photo. Réessaie.";
+      return;
+    }
+
+    capturedPhoto=new File([blob],"prise-"+Date.now()+".jpg",{type:"image/jpeg"});
+
+    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl=URL.createObjectURL(capturedPhoto);
+
+    photoPreview.src=previewUrl;
+    photoPreview.hidden=false;
+    cameraVideo.hidden=true;
+    captureButton.hidden=true;
+    retakeButton.hidden=false;
+
+    $("cameraStatus").textContent="Photo prise ! Tu peux la vérifier ou la reprendre.";
+    stopCamera();
+  },"image/jpeg",0.92);
+});
+
+retakeButton.addEventListener("click",()=>{
+  capturedPhoto=null;
+  photoPreview.hidden=true;
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+  startCamera();
+});
+
+window.addEventListener("pagehide",stopCamera);
+
+$("gpsButton").addEventListener("click",()=>{
+  showMessage("");
+
+  if(!navigator.geolocation){
+    $("gpsStatus").textContent="GPS indisponible sur cet appareil.";
+    return;
+  }
+
+  $("gpsStatus").textContent="Recherche de ta position GPS...";
+
+  navigator.geolocation.getCurrentPosition(position=>{
+    latitude=position.coords.latitude;
+    longitude=position.coords.longitude;
+    $("gpsStatus").textContent="Position GPS récupérée avec succès.";
+  },error=>{
+    console.error("Erreur GPS :",error);
+    $("gpsStatus").textContent="Position impossible à récupérer. Vérifie le GPS et son autorisation.";
+  },{
+    enableHighAccuracy:true,
+    timeout:20000,
+    maximumAge:0
+  });
+});
+
+function compressPhoto(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+
+    reader.onload=event=>{
+      const image=new Image();
+
+      image.onload=()=>{
+        let width=image.width;
+        let height=image.height;
+        const maxSize=1600;
+
+        if(width>maxSize || height>maxSize){
+          const ratio=Math.min(maxSize/width,maxSize/height);
+          width=Math.round(width*ratio);
+          height=Math.round(height*ratio);
+        }
+
+        const canvas=document.createElement("canvas");
+        canvas.width=width;
+        canvas.height=height;
+        canvas.getContext("2d").drawImage(image,0,0,width,height);
+
+        canvas.toBlob(blob=>{
+          if(blob) resolve(blob);
+          else reject(new Error("Compression de la photo impossible."));
+        },"image/jpeg",0.85);
+      };
+
+      image.onerror=()=>reject(new Error("Impossible de lire la photo."));
+      image.src=event.target.result;
+    };
+
+    reader.onerror=()=>reject(new Error("Impossible de charger la photo."));
+    reader.readAsDataURL(file);
+  });
+}
+
+savePhotoButton.addEventListener("click",async()=>{
+  if(!lastPhotoToSave){
+    showMessage("Aucune photo à enregistrer.");
+    return;
+  }
+
+  try{
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[lastPhotoToSave]})){
+      await navigator.share({
+        files:[lastPhotoToSave],
+        title:"Photo de ma prise",
+        text:"OPEN STREET CARNASSIER MELUN - 77"
+      });
+      showMessage("Partage de la photo effectué.");
+    }else{
+      const url=URL.createObjectURL(lastPhotoToSave);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download=lastPhotoToSave.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      showMessage("Téléchargement lancé. Vérifie le dossier Téléchargements.");
+    }
+  }catch(error){
+    if(error.name!=="AbortError"){
+      console.error(error);
+      showMessage("Impossible d'enregistrer la photo. Réessaie.");
+    }
+  }
+});
+
+$("catchForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  showMessage("");
+
+  const species=$("species").value;
+  const length=Number($("length").value);
+  const file=capturedPhoto;
+  const points=updatePoints();
+
+  if(!competitionId){
+    showMessage("Erreur : identifiant de compétition manquant.");
+    return;
+  }
+
+  if(!species){
+    showMessage("Merci de choisir une espèce.");
+    return;
+  }
+
+  if(!Number.isFinite(length) || length<1 || length>300){
+    showMessage("Longueur invalide : indique une valeur de 1 à 300 cm.");
+    return;
+  }
+
+  if(latitude===null || longitude===null){
+    showMessage("Merci de récupérer ta position GPS.");
+    return;
+  }
+
+  if(!file){
+    showMessage("Merci de prendre une photo avant de déclarer ta prise.");
+    return;
+  }
+
+  if(!supabaseClient){
+    showMessage("Connexion au service indisponible. Recharge la page et réessaie.");
+    return;
+  }
+
+  submitButton.disabled=true;
+  submitButton.textContent="Envoi en cours...";
+  savePhotoButton.hidden=true;
+  $("savePhotoInfo").hidden=true;
+  lastPhotoToSave=null;
+
+  let uploadedPath=null;
+
+  try{
+    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError) throw sessionError;
+
+    const session=sessionData.session;
+    if(!session) throw new Error("Tu dois être connecté pour déclarer une prise.");
+
+    showMessage("Préparation de la photo...");
+    const compressedPhoto=await compressPhoto(file);
+
+    if(compressedPhoto.size>5*1024*1024){
+      throw new Error("La photo dépasse la limite de 5 Mo après compression.");
+    }
+
+    const photoPath=session.user.id+"/"+competitionId+"/"+Date.now()+".jpg";
+
+    showMessage("Envoi de la photo vers le serveur...");
+    const {error:uploadError}=await supabaseClient.storage
+      .from("catch-photos")
+      .upload(photoPath,compressedPhoto,{
+        contentType:"image/jpeg",
+        upsert:false
+      });
+
+    if(uploadError) throw uploadError;
+    uploadedPath=photoPath;
+
+    showMessage("Enregistrement de ta prise...");
+    const {error:insertError}=await supabaseClient
+      .from("catches")
+      .insert({
+        competition_id:competitionId,
+        user_id:session.user.id,
+        species:species,
+        length_cm:length,
+        latitude:latitude,
+        longitude:longitude,
+        photo_path:photoPath,
+        status:"pending"
+      });
+
+    if(insertError) throw insertError;
+
+    uploadedPath=null;
+
+    lastPhotoToSave=new File(
+      [compressedPhoto],
+      "ma-prise-"+Date.now()+".jpg",
+      {type:"image/jpeg"}
+    );
+
+    savePhotoButton.hidden=false;
+    $("savePhotoInfo").hidden=false;
+
+    showMessage("✅ Prise déclarée avec succès ! Elle est en attente de validation par l'organisateur.");
+
+    $("catchForm").reset();
+    capturedPhoto=null;
+
+    if(previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl=null;
+    photoPreview.removeAttribute("src");
+    photoPreview.hidden=true;
+
+    cameraVideo.hidden=true;
+    startCameraButton.hidden=false;
+    captureButton.hidden=true;
+    retakeButton.hidden=true;
+
+    $("cameraStatus").textContent="Appuie sur « Ouvrir la caméra » pour photographier ton poisson.";
+    latitude=null;
+    longitude=null;
+    $("gpsStatus").textContent="Position GPS non récupérée.";
+    updatePoints();
+
+  }catch(error){
+    console.error("Erreur déclaration :",error);
+
+    if(uploadedPath){
+      const {error:cleanupError}=await supabaseClient.storage
+        .from("catch-photos")
+        .remove([uploadedPath]);
+
+      if(cleanupError) console.error("Erreur nettoyage :",cleanupError);
+    }
+
+    showMessage("Erreur lors de la déclaration : "+(error.message || "Erreur inconnue"));
+
+  }finally{
+    submitButton.disabled=false;
+    submitButton.textContent="Préparer ma prise";
+  }
+});
+
+try{
+  if(!window.supabase){
+    throw new Error("Bibliothèque Supabase indisponible.");
+  }
+
+  supabaseClient=window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY,
     {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
+      auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true
       }
     }
   );
 
-  const competitionId =
-    new URLSearchParams(window.location.search).get("competition_id");
-
-  let latitude = null;
-  let longitude = null;
-
-  let cameraStream = null;
-  let capturedPhoto = null;
-  let previewUrl = null;
-  let lastPhotoToSave = null;
-
-  const cameraVideo = document.getElementById("cameraVideo");
-  const cameraCanvas = document.getElementById("cameraCanvas");
-  const photoPreview = document.getElementById("photoPreview");
-
-  const startCameraButton =
-    document.getElementById("startCameraButton");
-
-  const captureButton =
-    document.getElementById("captureButton");
-
-  const retakeButton =
-    document.getElementById("retakeButton");
-
-  const cameraStatus =
-    document.getElementById("cameraStatus");
-
-  const gpsStatus =
-    document.getElementById("gpsStatus");
-
-  const message =
-    document.getElementById("message");
-
-  const submitButton =
-    document.getElementById("submitButton");
-
-  const savePhotoButton =
-    document.getElementById("savePhotoButton");
-
-  const savePhotoInfo =
-    document.getElementById("savePhotoInfo");
-
-
-  // ARRÊTER LA CAMÉRA
-
-  function stopCamera() {
-    if (cameraStream) {
-      cameraStream.getTracks().forEach(track => track.stop());
-      cameraStream = null;
-    }
-
-    cameraVideo.srcObject = null;
-  }
-
-
-  // OUVRIR LA CAMÉRA DU TÉLÉPHONE
-
-  async function startCamera() {
-    message.textContent = "";
-
-    if (
-      !navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia
-    ) {
-      cameraStatus.textContent =
-        "La caméra intégrée n'est pas disponible dans ce navigateur. " +
-        "Vérifie que la page est ouverte en HTTPS et utilise un navigateur récent.";
-
-      return;
-    }
-
-    stopCamera();
-
-    startCameraButton.disabled = true;
-    cameraStatus.textContent = "Ouverture de la caméra...";
-
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: {
-            ideal: "environment"
-          }
-        },
-        audio: false
-      });
-
-      cameraVideo.srcObject = cameraStream;
-      cameraVideo.hidden = false;
-      photoPreview.hidden = true;
-
-      startCameraButton.hidden = true;
-      captureButton.hidden = false;
-      retakeButton.hidden = true;
-
-      await cameraVideo.play();
-
-      cameraStatus.textContent =
-        "Caméra prête ! Cadre ton poisson puis appuie sur « Prendre la photo ».";
-
-    } catch (error) {
-      stopCamera();
-
-      cameraVideo.hidden = true;
-      startCameraButton.hidden = false;
-      captureButton.hidden = true;
-
-      cameraStatus.textContent =
-        "Impossible d'ouvrir la caméra. Vérifie l'autorisation caméra " +
-        "dans ton téléphone et réessaie.";
-
-      console.error("Erreur caméra :", error);
-
-    } finally {
-      startCameraButton.disabled = false;
-    }
-  }
-
-
-  // BOUTON OUVRIR LA CAMÉRA
-
-  startCameraButton.addEventListener("click", startCamera);
-
-
-  // PRENDRE LA PHOTO
-
-  captureButton.addEventListener("click", () => {
-    if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
-      cameraStatus.textContent =
-        "La caméra n'est pas encore prête. Patiente quelques secondes.";
-
-      return;
-    }
-
-    const context = cameraCanvas.getContext("2d");
-
-    cameraCanvas.width = cameraVideo.videoWidth;
-    cameraCanvas.height = cameraVideo.videoHeight;
-
-    context.drawImage(
-      cameraVideo,
-      0,
-      0,
-      cameraCanvas.width,
-      cameraCanvas.height
-    );
-
-    cameraCanvas.toBlob(blob => {
-      if (!blob) {
-        cameraStatus.textContent =
-          "La photo n'a pas pu être créée. Réessaie.";
-
-        return;
-      }
-
-      capturedPhoto = new File(
-        [blob],
-        "prise-" + Date.now() + ".jpg",
-        { type: "image/jpeg" }
-      );
-
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
-
-      previewUrl = URL.createObjectURL(capturedPhoto);
-
-      photoPreview.src = previewUrl;
-      photoPreview.hidden = false;
-
-      cameraVideo.hidden = true;
-      captureButton.hidden = true;
-      retakeButton.hidden = false;
-      startCameraButton.hidden = true;
-
-      cameraStatus.textContent =
-        "Photo prise ! Vérifie l'image. Tu peux la reprendre si nécessaire.";
-
-      stopCamera();
-
-    }, "image/jpeg", 0.92);
-  });
-
-
-  // REPRENDRE UNE PHOTO
-
-  retakeButton.addEventListener("click", () => {
-    capturedPhoto = null;
-
-    photoPreview.hidden = true;
-
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      previewUrl = null;
-    }
-
-    startCamera();
-  });
-
-
-  // NETTOYER LA CAMÉRA EN QUITTANT LA PAGE
-
-  window.addEventListener("pagehide", stopCamera);
-
-
-  // GPS
-
-  document.getElementById("gpsButton").addEventListener("click", () => {
-    message.textContent = "";
-
-    if (!navigator.geolocation) {
-      gpsStatus.textContent =
-        "La géolocalisation n'est pas disponible sur cet appareil.";
-
-      return;
-    }
-
-    gpsStatus.textContent = "Recherche de ta position GPS...";
-
-    navigator.geolocation.getCurrentPosition(
-      position => {
-        latitude = position.coords.latitude;
-        longitude = position.coords.longitude;
-
-        gpsStatus.textContent =
-          "Position GPS récupérée avec succès.";
-
-      },
-      error => {
-        console.error("Erreur GPS :", error);
-
-        gpsStatus.textContent =
-          "Impossible de récupérer ta position. Vérifie que le GPS est activé et autorisé.";
-
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 20000,
-        maximumAge: 0
-      }
-    );
-  });
-
-
-  // CALCUL DES POINTS
-
-  window.updatePoints = function() {
-    const species = document.getElementById("species").value;
-
-    const length = Number(
-      document.getElementById("length").value
-    );
-
-    let points = 0;
-
-    if (length > 0) {
-      points = length;
-
-      if (species === "Brochet" && length < 50) {
-        points = 10;
-      }
-
-      if (species === "Sandre" && length < 40) {
-        points = 10;
-      }
-    }
-
-    document.getElementById("pointsPreview").textContent =
-      "Points estimés : " + points;
-
-    return points;
-  };
-
-  document.getElementById("species").addEventListener(
-    "change",
-    window.updatePoints
-  );
-
-  document.getElementById("length").addEventListener(
-    "input",
-    window.updatePoints
-  );
-
-
-  // COMPRESSION DE LA PHOTO
-
-  function compressPhoto(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onload = event => {
-        const image = new Image();
-
-        image.onload = () => {
-          const maxSize = 1600;
-
-          let width = image.width;
-          let height = image.height;
-
-          if (width > maxSize || height > maxSize) {
-            const ratio = Math.min(
-              maxSize / width,
-              maxSize / height
-            );
-
-            width = Math.round(width * ratio);
-            height = Math.round(height * ratio);
-          }
-
-          const canvas = document.createElement("canvas");
-
-          canvas.width = width;
-          canvas.height = height;
-
-          const context = canvas.getContext("2d");
-
-          context.drawImage(image, 0, 0, width, height);
-
-          canvas.toBlob(
-            blob => {
-              if (!blob) {
-                reject(new Error("La compression de la photo a échoué."));
-                return;
-              }
-
-              resolve(blob);
-            },
-            "image/jpeg",
-            0.85
-          );
-        };
-
-        image.onerror = () => {
-          reject(new Error("Impossible de lire la photo."));
-        };
-
-        image.src = event.target.result;
-      };
-
-      reader.onerror = () => {
-        reject(new Error("Impossible de charger la photo."));
-      };
-
-      reader.readAsDataURL(file);
-    });
-  }
-
-
-  // ENREGISTRER LA PHOTO SUR LE TÉLÉPHONE
-
-  savePhotoButton.addEventListener("click", async () => {
-    if (!lastPhotoToSave) {
-      message.textContent = "Aucune photo à enregistrer.";
-      return;
-    }
-
-    try {
-      if (
-        navigator.share &&
-        navigator.canShare &&
-        navigator.canShare({ files: [lastPhotoToSave] })
-      ) {
-        await navigator.share({
-          files: [lastPhotoToSave],
-          title: "Photo de ma prise",
-          text: "OPEN STREET CARNASSIER MELUN - 77"
-        });
-
-        message.textContent =
-          "Partage de la photo effectué.";
-
-      } else {
-        const url = URL.createObjectURL(lastPhotoToSave);
-
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = lastPhotoToSave.name;
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        setTimeout(() => {
-          URL.revokeObjectURL(url);
-        }, 60000);
-
-        message.textContent =
-          "Téléchargement lancé. Vérifie le dossier Téléchargements de ton téléphone.";
-      }
-
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        console.error("Erreur enregistrement :", error);
-
-        message.textContent =
-          "Impossible d'enregistrer la photo. Réessaie.";
-      }
-    }
-  });
-
-
-  // ENVOI DE LA DÉCLARATION
-
-  document.getElementById("catchForm").addEventListener(
-    "submit",
-    async event => {
-      event.preventDefault();
-
-      message.textContent = "";
-
-      const species = document.getElementById("species").value;
-
-      const length = Number(
-        document.getElementById("length").value
-      );
-
-      const file = capturedPhoto;
-
-      const points = window.updatePoints();
-
-      if (!competitionId) {
-        message.textContent =
-          "Erreur : identifiant de compétition manquant.";
-
-        return;
-      }
-
-      if (!species) {
-        message.textContent =
-          "Merci de choisir une espèce.";
-
-        return;
-      }
-
-      if (!Number.isFinite(length) || length < 1 || length > 300) {
-        message.textContent =
-          "Merci de saisir une longueur comprise entre 1 et 300 cm.";
-
-        return;
-      }
-
-      if (latitude === null || longitude === null) {
-        message.textContent =
-          "Merci de récupérer ta position GPS avant de déclarer ta prise.";
-
-        return;
-      }
-
-      if (!file) {
-        message.textContent =
-          "Merci de prendre une photo avec la caméra avant de déclarer ta prise.";
-
-        return;
-      }
-
-      submitButton.disabled = true;
-      submitButton.textContent = "Envoi en cours...";
-
-      savePhotoButton.hidden = true;
-      savePhotoInfo.hidden = true;
-      lastPhotoToSave = null;
-
-      let uploadedPath = null;
-
-      try {
-        const { data: sessionData, error: sessionError } =
-          await supabaseClient.auth.getSession();
-
-        if (sessionError) {
-          throw sessionError;
-        }
-
-        const session = sessionData.session;
-
-        if (!session) {
-          throw new Error(
-            "Tu dois être connecté pour déclarer une prise."
-          );
-        }
-
-        message.textContent =
-          "Préparation de la photo...";
-
-        const compressedPhoto = await compressPhoto(file);
-
-        if (compressedPhoto.size > 5 * 1024 * 1024) {
-          throw new Error(
-            "La photo dépasse la limite de 5 Mo après compression."
-          );
-        }
-
-        const photoPath =
-          session.user.id +
-          "/" +
-          competitionId +
-          "/" +
-          Date.now() +
-          ".jpg";
-
-        message.textContent =
-          "Envoi de la photo vers le serveur...";
-
-        const { error: uploadError } =
-          await supabaseClient.storage
-            .from("catch-photos")
-            .upload(photoPath, compressedPhoto, {
-              contentType: "image/jpeg",
-              upsert: false
-            });
-
-        if (uploadError) {
-          throw uploadError;
-        }
-
-        uploadedPath = photoPath;
-
-        message.textContent =
-          "Enregistrement de ta prise...";
-
-        const { error: insertError } =
-          await supabaseClient
-            .from("catches")
-            .insert({
-              competition_id: competitionId,
-              user_id: session.user.id,
-              species: species,
-              length_cm: length,
-              latitude: latitude,
-              longitude: longitude,
-              photo_path: photoPath,
-              status: "pending"
-            });
-
-        if (insertError) {
-          const { error: cleanupError } =
-            await supabaseClient.storage
-              .from("catch-photos")
-              .remove([uploadedPath]);
-
-          if (cleanupError) {
-            console.error(
-              "Erreur de nettoyage de la photo :",
-              cleanupError
-            );
-          }
-
-          uploadedPath = null;
-
-          throw insertError;
-        }
-
-        uploadedPath = null;
-
-        lastPhotoToSave = new File(
-          [compressedPhoto],
-          "ma-prise-" + Date.now() + ".jpg",
-          { type: "image/jpeg" }
-        );
-
-        savePhotoButton.hidden = false;
-        savePhotoInfo.hidden = false;
-
-        message.textContent =
-          "✅ Prise déclarée avec succès ! Elle est en attente de validation par l'organisateur.";
-
-        document.getElementById("catchForm").reset();
-
-        capturedPhoto = null;
-
-        if (previewUrl) {
-          URL.revokeObjectURL(previewUrl);
-          previewUrl = null;
-        }
-
-        photoPreview.removeAttribute("src");
-        photoPreview.hidden = true;
-
-        cameraVideo.hidden = true;
-        startCameraButton.hidden = false;
-        captureButton.hidden = true;
-        retakeButton.hidden = true;
-
-        cameraStatus.textContent =
-          "Appuie sur « Ouvrir la caméra »
+}catch(error){
+  console.error("Erreur initialisation Supabase :",error);
+  showMessage("Le service de connexion n'a pas pu démarrer. Recharge la page.");
+}
+</script>
+</body>
+</html>
