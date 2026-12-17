@@ -265,7 +265,7 @@ async function loadCatches() {
 
   const { data: validatedCatches, error: validatedError } = await client
     .from("catches")
-    .select("user_id, points")
+    .select("user_id, points, species, length_cm")
     .eq("competition_id", competitionId)
     .eq("status", "validated");
 
@@ -294,8 +294,19 @@ async function loadCatches() {
     );
 
     const stats = document.createElement("small");
-    stats.textContent =
-      ` — ${participantCatches.length} prise(s) validée(s) · ${totalPoints} points`;
+    const species = [...new Set(
+  participantCatches.map(c => c.species)
+)];
+
+const biggest = participantCatches.reduce(
+  (max, c) => Math.max(max, Number(c.length_cm) || 0), 0
+);
+
+stats.textContent =
+  ` — ${participantCatches.length} prise(s) validée(s)` +
+  ` · Espèces : ${species.join(", ") || "Aucune"}` +
+  ` · Plus grande : ${biggest} cm` +
+  ` · ${totalPoints} points`;
 
     participant.appendChild(stats);
     participantsList.appendChild(participant);
