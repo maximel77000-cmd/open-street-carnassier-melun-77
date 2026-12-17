@@ -266,7 +266,7 @@ async function loadSpace() {
         const { data: profiles, error: profilesError } =
           await client.from("profiles")
             .select("user_id, display_name")
-            .in("user_id", ids);
+            .eq("user_id", session.user.id);
 
         if (profilesError) {
           summary.textContent = "Impossible de charger les noms.";
