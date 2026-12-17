@@ -127,17 +127,19 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+    
+const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
-    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
-  document.getElementById("joinButton").addEventListener("click", async function(event) {
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+document.getElementById("joinButton").addEventListener("click", async function(event) {
   event.preventDefault();
 
   const code = document.getElementById("joinCode").value.trim();
@@ -148,7 +150,12 @@
     return;
   }
 
-  const { data: { session } } = await client.auth.getSession();
+  const { data: { session }, error: sessionError } = await client.auth.getSession();
+
+  if (sessionError) {
+    message.textContent = "Impossible de vérifier la connexion.";
+    return;
+  }
 
   if (!session) {
     sessionStorage.setItem("pendingCompetitionCode", code);
@@ -170,8 +177,11 @@
   message.textContent = "Inscription réussie !";
   window.location.href = "mon-espace.html";
 });
-    async function checkLogin() {
-  const { data: { session } } = await client.auth.getSession();
+
+async function checkLogin() {
+  const { data: { session }, error } = await client.auth.getSession();
+
+  if (error) return;
 
   const loginLink = document.getElementById("loginLink");
 
@@ -185,12 +195,12 @@
       const message = document.getElementById("joinMessage");
       message.textContent = "Inscription à la compétition en cours...";
 
-      const { error } = await client.rpc("join_competition_by_code", {
+      const { error: joinError } = await client.rpc("join_competition_by_code", {
         p_join_code: pendingCode
       });
 
-      if (error) {
-        message.textContent = "Erreur : " + error.message;
+      if (joinError) {
+        message.textContent = "Erreur : " + joinError.message;
         return;
       }
 
@@ -199,20 +209,9 @@
       window.location.href = "mon-espace.html";
     }
   }
-    }
-      const { data: { session } } = await client.auth.getSession();
+}
 
-      const loginLink = document.getElementById("loginLink");
-      const joinLink = document.getElementById("joinLink");
-
-      if (session) {
-        loginLink.textContent = "Mon espace";
-        loginLink.href = "mon-espace.html";
-        joinLink.style.display = "none";
-      }
-    }
-
-    checkLogin();
+checkLogin();
   </script>
 </body>
 </html>
