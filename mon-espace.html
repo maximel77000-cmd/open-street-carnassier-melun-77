@@ -235,7 +235,73 @@ async function loadSpace() {
     if (membership.role === "participant") {
       card.appendChild(declareButton);
     }
+    // Récapitulatif des prises validées
+    const summaryTitle = document.createElement("h3");
+    summaryTitle.textContent = "🎣 Récapitulatif des prises";
+    card.appendChild(summaryTitle);
 
+    const summary = document.createElement("div");
+    summary.textContent = "Chargement des prises validées...";
+    card.appendChild(summary);
+
+    const { data: catches, error: catchesError } =
+      await client.rpc("get_competition_validated_catches_secure", {
+        p_competition_id: membership.competition_id
+      });
+
+    if (catchesError) {
+      summary.textContent = "Récapitulatif momentanément indisponible.";
+    } else {
+      const { data: participants, error: participantsError } =
+        await client.from("memberships")
+          .select("user_id")
+          .eq("competition_id", membership.competition_id)
+          .eq("role", "participant");
+
+      if (participantsError) {
+        summary.textContent = "Impossible de charger les participants.";
+      } else {
+        const ids = (participants || []).map(p => p.user_id);
+
+        const { data: profiles, error: profilesError } =
+          await client.from("profiles")
+            .select("user_id, display_name")
+            .in("user_id", ids);
+
+        if (profilesError) {
+          summary.textContent = "Impossible de charger les noms.";
+        } else {
+          summary.innerHTML = "";
+
+          (profiles || []).forEach(profile => {
+            const playerCatches = (catches || []).filter(
+              c => c.user_id === profile.user_id
+            );
+
+            const species = [...new Set(
+              playerCatches.map(c => c.species)
+            )];
+
+            const biggest = playerCatches.reduce(
+              (max, c) => Math.max(max, Number(c.length_cm) || 0), 0
+            );
+
+            const points = playerCatches.reduce(
+              (sum, c) => sum + (Number(c.points) || 0), 0
+            );
+
+            const line = document.createElement("p");
+            line.textContent =
+              `${profile.display_name || "Participant"} : ` +
+              `${playerCatches.length} prise(s) · ` +
+              `${species.join(", ") || "Aucune espèce"} · ` +
+              `Plus grande : ${biggest} cm · ${points} points`;
+
+            summary.appendChild(line);
+          });
+        }
+      }
+    }
     area.appendChild(card);
   }
 }
