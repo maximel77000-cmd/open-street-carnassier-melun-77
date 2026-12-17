@@ -250,7 +250,7 @@ async function loadSpace() {
       });
 
     if (catchesError) {
-      summary.textContent = "Récapitulatif momentanément indisponible.";
+      summary.textContent = "Erreur Supabase : " + catchesError.message;
     } else {
       const { data: participants, error: participantsError } =
         await client.from("memberships")
