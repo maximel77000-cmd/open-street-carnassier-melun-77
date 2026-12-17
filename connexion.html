@@ -190,30 +190,30 @@
       : "Un lien de réinitialisation vient d'être envoyé par e-mail.";
   });
 
-  document.getElementById("loginForm").addEventListener("submit", async function(event) {
-    event.preventDefault();
+  
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-    const message = document.getElementById("message");
-    message.textContent = "Connexion en cours...";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
 
-    const { data, error } = await client.auth.signUp({
-  email: email,
-  password: password,
-  options: {
-    emailRedirectTo: "https://maximel77000-cmd.github.io/open-street-carnassier-melun-77/index.html"
+  message.textContent = "Connexion en cours...";
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
   }
+
+  message.textContent = "Connexion réussie !";
+  window.location.href = "index.html";
 });
 
-    if (error) {
-      message.textContent = "Erreur : " + error.message;
-      return;
-    }
-
-    message.textContent = "Connexion réussie !";
-    window.location.href = sessionStorage.getItem("pendingCompetitionCode")
-  ? "index.html"
-  : "index.html";
-  });
     document.getElementById("createAccount").addEventListener("click", async function() {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
