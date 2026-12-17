@@ -46,9 +46,7 @@
       font-family: 'Orbitron', sans-serif;
     }
 
-    h2 {
-      color: #8EDCFA;
-    }
+    h2 { color: #8EDCFA; }
 
     p {
       color: #D1E0ED;
@@ -98,11 +96,19 @@
       border: 0;
       margin-top: 18px;
       cursor: pointer;
-      font-family: 'Roboto', sans-serif
+      font-family: 'Roboto', sans-serif;
     }
 
-    button:active {
-      transform: scale(0.98);
+    button:active { transform: scale(0.98); }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #savePhotoButton {
+      background: #8EDCFA;
+      color: #07182B;
     }
 
     #pointsPreview {
@@ -124,9 +130,7 @@
       margin-top: 20px;
     }
 
-    #gpsStatus {
-      color: #B9D7E9;
-    }
+    #gpsStatus { color: #B9D7E9; }
   </style>
 </head>
 
@@ -170,8 +174,16 @@
 
     <p id="gpsStatus">Position GPS non enregistrée.</p>
 
-    <button type="submit">Préparer ma prise</button>
+    <button type="submit" id="submitButton">Préparer ma prise</button>
   </form>
+
+  <button type="button" id="savePhotoButton" hidden>
+    📥 Enregistrer la photo sur mon téléphone
+  </button>
+
+  <p id="savePhotoInfo" hidden>
+    Choisis « Enregistrer l'image » ou l'option équivalente proposée par ton téléphone.
+  </p>
 
   <p id="message"></p>
 
@@ -194,6 +206,10 @@ const competitionId = new URLSearchParams(window.location.search).get("competiti
 
 let latitude = null;
 let longitude = null;
+let lastPhotoToSave = null;
+
+const savePhotoButton = document.getElementById("savePhotoButton");
+const savePhotoInfo = document.getElementById("savePhotoInfo");
 
 document.getElementById("gpsButton").addEventListener("click", function() {
   const status = document.getElementById("gpsStatus");
@@ -266,6 +282,50 @@ async function compressPhoto(file) {
   });
 }
 
+// Enregistrement manuel de la dernière photo déclarée.
+savePhotoButton.addEventListener("click", async function() {
+  if (!lastPhotoToSave) {
+    return;
+  }
+
+  const message = document.getElementById("message");
+
+  try {
+    if (
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({ files: [lastPhotoToSave] })
+    ) {
+      await navigator.share({
+        files: [lastPhotoToSave],
+        title: "Photo de ma prise",
+        text: "Photo de ma prise - OPEN STREET CARNASSIER MELUN"
+      });
+
+      message.textContent = "Partage de la photo effectué.";
+    } else {
+      const url = URL.createObjectURL(lastPhotoToSave);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = lastPhotoToSave.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+      message.textContent =
+        "Téléchargement lancé. Vérifie le dossier Téléchargements de ton téléphone.";
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      message.textContent =
+        "Impossible d'ouvrir l'enregistrement : " + error.message;
+    }
+  }
+});
+
 document.getElementById("catchForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
@@ -273,6 +333,7 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
   const file = document.getElementById("photo").files[0];
   const species = document.getElementById("species").value;
   const length = Number(document.getElementById("length").value);
+  const submitButton = document.getElementById("submitButton");
 
   let points = length;
 
@@ -290,14 +351,12 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
     preview.textContent = "Points estimés : " + points + " points";
   }
 
-  console.log("Points calculés :", points);
-
   if (!competitionId) {
     message.textContent = "Compétition introuvable.";
     return;
   }
 
-  if (!species || !length || length <= 0) {
+  if (!species || !length || length <= 0 || length > 300) {
     message.textContent = "Vérifie l'espèce et la longueur.";
     return;
   }
@@ -312,7 +371,17 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
     return;
   }
 
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    message.textContent = "Format de photo non accepté.";
+    return;
+  }
+
   try {
+    submitButton.disabled = true;
+    savePhotoButton.hidden = true;
+    savePhotoInfo.hidden = true;
+    lastPhotoToSave = null;
+
     message.textContent = "Vérification du compte...";
 
     const { data: { session }, error: sessionError } =
@@ -335,7 +404,7 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
       return;
     }
 
-    message.textContent = "Envoi de la photo...";
+    message.textContent = "Envoi de la photo vers le serveur...";
 
     const photoPath = session.user.id + "/" + competitionId + "/" +
       Date.now() + ".jpg";
@@ -365,19 +434,41 @@ document.getElementById("catchForm").addEventListener("submit", async function(e
       });
 
     if (insertError) {
-      await client.storage.from("catch-photos").remove([photoPath]);
+      const { error: removeError } = await client.storage
+        .from("catch-photos")
+        .remove([photoPath]);
+
+      if (removeError) {
+        console.error("Erreur lors du nettoyage de la photo :", removeError);
+      }
+
       throw insertError;
     }
 
-    message.textContent = "Prise envoyée ! Elle attend la validation de l'organisateur.";
+    // On conserve une copie compressée pour l'enregistrement sur le téléphone.
+    lastPhotoToSave = new File(
+      [compressedPhoto],
+      "ma-prise-" + Date.now() + ".jpg",
+      { type: "image/jpeg" }
+    );
+
+    savePhotoButton.hidden = false;
+    savePhotoInfo.hidden = false;
+
+    message.textContent =
+      "Prise envoyée ! Elle attend la validation de l'organisateur.";
 
     document.getElementById("catchForm").reset();
 
     latitude = null;
     longitude = null;
-    document.getElementById("gpsStatus").textContent = "";
+    document.getElementById("gpsStatus").textContent =
+      "Position GPS non enregistrée.";
+
   } catch (error) {
     message.textContent = "Erreur : " + error.message;
+  } finally {
+    submitButton.disabled = false;
   }
 });
 
