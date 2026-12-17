@@ -185,6 +185,12 @@
     const pageMessage = document.getElementById("pageMessage");
     const TEST_MODE = true;
     async function checkLogin() {
+       if (TEST_MODE) {
+    loginLink.hidden = true;
+    joinSection.hidden = false;
+    pageMessage.textContent = "MODE TEST : nouveau participant";
+    return;
+    } 
       const { data: { session }, error } =
         await client.auth.getSession();
 
