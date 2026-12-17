@@ -102,9 +102,20 @@
 
     <a id="loginLink" href="connexion.html">Se connecter</a>
 
-    <a class="secondary" id="joinLink" href="inscription.html">
-      Rejoindre une compétition
-    </a>
+    <div id="joinSection">
+  <h2>Rejoindre une compétition</h2>
+
+  <input
+    type="text"
+    id="joinCode"
+    placeholder="Entre ton code de compétition"
+    style="width:100%; padding:15px; margin-top:12px; border-radius:10px; background:#07182B; color:white; border:1px solid #47718F; font-size:16px;"
+  >
+
+  <a href="#" id="joinButton">Rejoindre</a>
+
+  <p id="joinMessage"></p>
+    </div>
 
     <footer>
       Melun (77) · Compétition de pêche<br>
@@ -126,7 +137,39 @@
         detectSessionInUrl: true
       }
     });
+  document.getElementById("joinButton").addEventListener("click", async function(event) {
+  event.preventDefault();
 
+  const code = document.getElementById("joinCode").value.trim();
+  const message = document.getElementById("joinMessage");
+
+  if (!code) {
+    message.textContent = "Entre le code de la compétition.";
+    return;
+  }
+
+  const { data: { session } } = await client.auth.getSession();
+
+  if (!session) {
+    sessionStorage.setItem("pendingCompetitionCode", code);
+    window.location.href = "connexion.html";
+    return;
+  }
+
+  message.textContent = "Inscription en cours...";
+
+  const { error } = await client.rpc("join_competition_by_code", {
+    p_join_code: code
+  });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  message.textContent = "Inscription réussie !";
+  window.location.href = "mon-espace.html";
+});
     async function checkLogin() {
       const { data: { session } } = await client.auth.getSession();
 
