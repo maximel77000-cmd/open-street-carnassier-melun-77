@@ -171,6 +171,35 @@
   window.location.href = "mon-espace.html";
 });
     async function checkLogin() {
+  const { data: { session } } = await client.auth.getSession();
+
+  const loginLink = document.getElementById("loginLink");
+
+  if (session) {
+    loginLink.textContent = "Mon espace";
+    loginLink.href = "mon-espace.html";
+
+    const pendingCode = sessionStorage.getItem("pendingCompetitionCode");
+
+    if (pendingCode) {
+      const message = document.getElementById("joinMessage");
+      message.textContent = "Inscription à la compétition en cours...";
+
+      const { error } = await client.rpc("join_competition_by_code", {
+        p_join_code: pendingCode
+      });
+
+      if (error) {
+        message.textContent = "Erreur : " + error.message;
+        return;
+      }
+
+      sessionStorage.removeItem("pendingCompetitionCode");
+      message.textContent = "Inscription réussie !";
+      window.location.href = "mon-espace.html";
+    }
+  }
+    }
       const { data: { session } } = await client.auth.getSession();
 
       const loginLink = document.getElementById("loginLink");
