@@ -112,6 +112,15 @@
       margin-top: 24px;
       font-size: 14px;
     }
+    .password-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.password-container input {
+  flex: 1;
+  min-width: 0;
+}
     .password-container button {
   width: auto;
   padding: 8px;
@@ -138,15 +147,7 @@
 
   <form id="loginForm">
       <style>
-.password-container {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.password-container input {
-  flex: 1;
-  min-width: 0;
-}
+
       </style>
     <input id="email" type="email"
       placeholder="Adresse e-mail" required>
