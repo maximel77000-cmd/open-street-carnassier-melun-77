@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07182B">
+  <title>Informations du participant</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #07182B, #123B63);
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    main {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 24px;
+      text-align: center;
+      background: rgba(18,59,99,.92);
+      border-radius: 22px;
+    }
+    h1 { font-size: 25px; }
+    input, button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 16px;
+      border-radius: 11px;
+      font-size: 16px;
+    }
+    input {
+      border: 1px solid #47718F;
+      background: #07182B;
+      color: white;
+    }
+    button {
+      border: 0;
+      background: #28A9D8;
+      color: #07182B;
+      font-weight: bold;
+    }
+    #message { color: #FFD28A; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Informations du participant</h1>
+  <p>Pour terminer la création de ton compte, indique ton nom et ton prénom.</p>
+
+  <form id="profileForm">
+    <input id="displayName" type="text"
+      placeholder="Nom et prénom" autocomplete="name" required>
+    <button type="submit">Enregistrer</button>
+  </form>
+
+  <p id="message"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+
+  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  document.getElementById("profileForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("message");
+    const displayName = document.getElementById("displayName").value.trim();
+
+    if (!displayName) {
+      message.textContent = "Entre ton nom et prénom.";
+      return;
+    }
+
+    message.textContent = "Enregistrement en cours...";
+
+    const { data: { user }, error: userError } = await client.auth.getUser();
+
+    if (userError || !user) {
+      message.textContent = "Connecte-toi pour continuer.";
+      return;
+    }
+
+    const { error } = await client
+      .from("profiles")
+      .upsert({
+        user_id: user.id,
+        display_name: displayName
+      }, { onConflict: "user_id" });
+
+    if (error) {
+      message.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    message.textContent = "Informations enregistrées !";
+    window.location.href = "index.html";
+  });
+</script>
+</body>
+</html>
