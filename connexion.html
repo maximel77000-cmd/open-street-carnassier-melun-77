@@ -204,8 +204,6 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
-  const displayName = document.getElementById("displayName").value.trim();
-
   message.textContent = "Connexion en cours...";
 
   const { data, error } = await client.auth.signInWithPassword({
@@ -226,10 +224,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const message = document.getElementById("message");
-if (!displayName) {
-  message.textContent = "Entre ton nom et prénom.";
-  return;
-  }
+
     if (!email || !password) {
       message.textContent = "Entre ton adresse e-mail et choisis un mot de passe.";
       return;
@@ -244,12 +239,7 @@ if (!displayName) {
 
     const { data, error } = await client.auth.signUp({
   email: email,
-  password: password,
-  options: {
-    data: {
-      display_name: displayName
-    }
-  }
+  password: password
 });
 
     if (error) {
