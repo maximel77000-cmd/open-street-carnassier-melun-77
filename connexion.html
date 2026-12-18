@@ -205,7 +205,17 @@
       : "Un lien de réinitialisation vient d'être envoyé par e-mail.";
   });
 
-  
+  document.getElementById("togglePassword").addEventListener("click", function() {
+  const passwordInput = document.getElementById("password");
+
+  if (passwordInput.type === "password") {
+    passwordInput.type = "text";
+    this.textContent = "🙈";
+  } else {
+    passwordInput.type = "password";
+    this.textContent = "👁️";
+  }
+});
 document.getElementById("loginForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
