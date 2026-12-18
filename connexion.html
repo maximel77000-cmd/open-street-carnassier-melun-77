@@ -133,9 +133,16 @@
     <input id="email" type="email"
       placeholder="Adresse e-mail" required>
 
-    <input id="password" type="password"
-      placeholder="Mot de passe" required>
-    <small>8 caractères minimum.</small>
+    <div class="password-container">
+  <input id="password" type="password"
+    placeholder="Mot de passe" required>
+  <button type="button" id="togglePassword"
+    aria-label="Afficher le mot de passe"
+    style="background:none;border:none;cursor:pointer;">
+    👁️
+  </button>
+</div>
+<small>8 caractères minimum.</small>
 
     <button type="submit">Se connecter</button>
     </form>
