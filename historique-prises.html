@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07182B">
+
+  <title>Historique des prises - OPEN STREET CARNASSIER MELUN</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #07182B, #123B63);
+      color: white;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    main {
+      max-width: 650px;
+      margin: 20px auto;
+      padding: 22px;
+      background: rgba(18, 59, 99, 0.95);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #C5D8E8;
+    }
+
+    .catch {
+      background: #07182B;
+      border: 1px solid #285577;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 12px 0;
+    }
+
+    .catch strong {
+      color: #8EDCFA;
+      font-size: 17px;
+    }
+
+    .catch p {
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+
+    .message {
+      text-align: center;
+      color: #FFD28A;
+      line-height: 1.5;
+    }
+
+    a, button {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #28A9D8;
+      color: #07182B;
+      text-align: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: bold;
+      font-family: 'Roboto', sans-serif;
+      cursor: pointer;
+    }
+
+    .secondary {
+      background: #315B7B;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+<main>
+
+  <h1>🎣 HISTORIQUE DES PRISES</h1>
+
+  <p class="subtitle">
+    OPEN STREET CARNASSIER MELUN - 77
+  </p>
+
+  <div id="history">
+    <p class="message">Chargement de l'historique...</p>
+  </div>
+
+  <a class="secondary" href="mon-espace.html">
+    ← Retour à mon espace
+  </a>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+const historyArea = document.getElementById("history");
+
+async function loadHistory() {
+  const params = new URLSearchParams(window.location.search);
+  const competitionId = params.get("competition_id");
+
+  if (!competitionId) {
+    historyArea.textContent = "Compétition introuvable.";
+    return;
+  }
+
+  const { data: { session }, error: sessionError } =
+    await client.auth.getSession();
+
+  if (sessionError || !session) {
+    window.location.href = "connexion.html";
+    return;
+  }
+
+  const { data: membership, error: membershipError } =
+    await client
+      .from("memberships")
+      .select("role")
+      .eq("competition_id", competitionId)
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+  if (membershipError || !membership) {
+    historyArea.textContent = "Accès non autorisé à cette compétition.";
+    return;
+  }
+
+  const isOrganizer = membership.role === "organizer";
+
+  const { data: catches, error: catchesError } =
+    await client.rpc("get_competition_validated_catches_secure", {
+      p_competition_id: competitionId
+    });
+
+  if (catchesError) {
+    historyArea.textContent =
+      "Impossible de charger l'historique : " + catchesError.message;
+    return;
+  }
+
+  if (!catches || catches.length === 0) {
+    historyArea.innerHTML =
+      '<p class="message">Aucune prise validée pour le moment.</p>';
+    return;
+  }
+
+  let profileNames = {};
+
+  if (isOrganizer) {
+    const userIds = [...new Set(catches.map(c => c.user_id))];
+
+    const { data: profiles, error: profilesError } =
+      await client
+        .from("profiles")
+        .select("user_id, display_name")
+        .in("user_id", userIds);
+
+    if (!profilesError && profiles) {
+      profiles.forEach(profile => {
+        profileNames[profile.user_id] =
+          profile.display_name || "Participant";
+      });
+    }
+  }
+
+  const title = document.createElement("h2");
+  title.textContent = isOrganizer
+    ? "Historique de tous les participants"
+    : "Mes prises validées";
+
+  historyArea.innerHTML = "";
+  historyArea.appendChild(title);
+
+  const total = document.createElement("p");
+  total.className = "message";
+  total.textContent = catches.length +
+    (catches.length > 1 ? " prise(s) validée(s)" : " prise validée");
+
+  historyArea.appendChild(total);
+
+  catches.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "catch";
+
+    const name = document.createElement("strong");
+
+    if (isOrganizer) {
+      name.textContent =
+        profileNames[item.user_id] || "Participant";
+    } else {
+      name.textContent = "Prise n°" + (index + 1);
+    }
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Espèce : " + item.species +
+      " · Taille : " + item.length_cm + " cm" +
+      " · Points : " + item.points;
+
+    card.appendChild(name);
+    card.appendChild(details);
+    historyArea.appendChild(card);
+  });
+}
+
+loadHistory();
+</script>
+</body>
+</html>
