@@ -129,6 +129,12 @@
   <h2>Connexion</h2>
 
   <form id="loginForm">
+    <input
+  id="displayName"
+  type="text"
+  placeholder="Nom et prénom"
+  autocomplete="name"
+>
     <input id="email" type="email"
       placeholder="Adresse e-mail" required>
 
@@ -203,6 +209,7 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
+  const displayName = document.getElementById("displayName").value.trim();
 
   message.textContent = "Connexion en cours...";
 
@@ -224,7 +231,10 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const message = document.getElementById("message");
-
+if (!displayName) {
+  message.textContent = "Entre ton nom et prénom.";
+  return;
+  }
     if (!email || !password) {
       message.textContent = "Entre ton adresse e-mail et choisis un mot de passe.";
       return;
@@ -238,9 +248,14 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     message.textContent = "Création du compte en cours...";
 
     const { data, error } = await client.auth.signUp({
-      email: email,
-      password: password
-    });
+  email: email,
+  password: password,
+  options: {
+    data: {
+      display_name: displayName
+    }
+  }
+});
 
     if (error) {
       message.textContent = "Erreur : " + error.message;
