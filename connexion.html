@@ -134,6 +134,17 @@
       placeholder="Adresse e-mail" required>
 
     <div class="password-container">
+      <style>
+.password-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.password-container input {
+  flex: 1;
+  min-width: 0;
+}
+      </style>
   <input id="password" type="password"
     placeholder="Mot de passe" required>
   <button type="button" id="togglePassword"
