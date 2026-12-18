@@ -2,11 +2,13 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07182B">
+
   <title>Mon espace - OPEN STREET CARNASSIER MELUN - 77</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
   <style>
     * { box-sizing: border-box; }
@@ -17,7 +19,7 @@
       min-height: 100vh;
       background: linear-gradient(145deg, #07182B, #123B63);
       color: white;
-      font-family:'Roboto', sans-serif;
+      font-family: 'Roboto', sans-serif;
     }
 
     main {
@@ -39,17 +41,10 @@
     }
 
     h1 {
-  font-size: 25px;
-  text-align: center;
-  margin: 10px 0;
-  font-family: 'Orbitron', sans-serif;
-    }
-
-    h2 {
-  font-size: 19px;
-  margin-top: 28px;
-  color: #8EDCFA;
-  font-family: 'Orbitron', sans-serif;
+      font-size: 25px;
+      text-align: center;
+      margin: 10px 0;
+      font-family: 'Orbitron', sans-serif;
     }
 
     p { line-height: 1.5; }
@@ -69,21 +64,21 @@
     }
 
     a, button {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 15px;
-  margin-top: 14px;
-  border: 0;
-  border-radius: 10px;
-  background: #28A9D8;
-  color: #07182B;
-  text-align: center;
-  text-decoration: none;
-  font-size: 16px;
-  font-weight: bold;
-  font-family: 'Roboto', sans-serif;
-  cursor: pointer;
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 15px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #28A9D8;
+      color: #07182B;
+      text-align: center;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: bold;
+      font-family: 'Roboto', sans-serif;
+      cursor: pointer;
     }
 
     .secondary {
@@ -91,25 +86,7 @@
       color: white;
     }
 
-    input {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      margin-top: 12px;
-      border: 1px solid #47718F;
-      border-radius: 10px;
-      background: #07182B;
-      color: white;
-      font-size: 16px;
-    }
-
-    input::placeholder { color: #A9BDCE; }
-
-    input:focus {
-      outline: 2px solid #28A9D8;
-    }
-
-    #message, #joinMessage {
+    #message {
       text-align: center;
       color: #FFD28A;
       overflow-wrap: anywhere;
@@ -133,14 +110,19 @@
     <strong>Mon compte</strong>
     <p id="email">Chargement...</p>
   </div>
+
   <div id="competitions"></div>
+
   <a class="secondary" href="index.html">Retour à l'accueil</a>
+
   <button id="logout">Se déconnecter</button>
+
   <p id="message"></p>
 
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
 const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
@@ -152,7 +134,6 @@ const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     detectSessionInUrl: true
   }
 });
-
 
 async function loadSpace() {
   const { data: { session }, error } =
@@ -188,8 +169,6 @@ async function loadSpace() {
   area.innerHTML = "";
 
   for (const membership of memberships) {
-    console.log("Identifiant compétition :", membership.competition_id);
-
     const { data: competition, error: competitionError } =
       await client
         .from("competitions")
@@ -208,22 +187,27 @@ async function loadSpace() {
     const role = document.createElement("p");
     role.textContent = "Mon rôle : " + membership.role;
 
-    const declareButton = document.createElement("a");
-    declareButton.textContent = "🎣 Déclarer une prise";
-    declareButton.href = "declarer-prise.html?competition_id=" + encodeURIComponent(membership.competition_id);
+    const historyButton = document.createElement("a");
+    historyButton.textContent = "🎣 Historique des prises";
+    historyButton.href =
+      "historique-prises.html?competition_id=" +
+      encodeURIComponent(membership.competition_id);
 
     const rankingButton = document.createElement("a");
     rankingButton.textContent = "🏆 Voir le classement";
-    rankingButton.href = "classement.html?competition_id=" + encodeURIComponent(membership.competition_id);
+    rankingButton.href =
+      "classement.html?competition_id=" +
+      encodeURIComponent(membership.competition_id);
 
     const rulesButton = document.createElement("a");
     rulesButton.textContent = "📋 Règlement officiel";
     rulesButton.href = "reglement.html";
 
-    card.appendChild(rankingButton);
-    card.appendChild(rulesButton);
     card.appendChild(name);
     card.appendChild(role);
+    card.appendChild(historyButton);
+    card.appendChild(rankingButton);
+    card.appendChild(rulesButton);
 
     if (membership.role === "organizer") {
       const organizerButton = document.createElement("a");
@@ -233,75 +217,14 @@ async function loadSpace() {
     }
 
     if (membership.role === "participant") {
+      const declareButton = document.createElement("a");
+      declareButton.textContent = "🎣 Déclarer une prise";
+      declareButton.href =
+        "declarer-prise.html?competition_id=" +
+        encodeURIComponent(membership.competition_id);
       card.appendChild(declareButton);
     }
-    // Récapitulatif des prises validées
-    const summaryTitle = document.createElement("h3");
-    summaryTitle.textContent = "🎣 Récapitulatif des prises";
-    card.appendChild(summaryTitle);
 
-    const summary = document.createElement("div");
-    summary.textContent = "Chargement des prises validées...";
-    card.appendChild(summary);
-
-    const { data: catches, error: catchesError } =
-      await client.rpc("get_competition_validated_catches_secure", {
-        p_competition_id: membership.competition_id
-      });
-
-    if (catchesError) {
-      summary.textContent = "Erreur Supabase : " + catchesError.message;
-    } else {
-      const { data: participants, error: participantsError } =
-        await client.from("memberships")
-          .select("user_id")
-          .eq("competition_id", membership.competition_id)
-          .eq("role", "participant");
-
-      if (participantsError) {
-        summary.textContent = "Impossible de charger les participants.";
-      } else {
-        const ids = (participants || []).map(p => p.user_id);
-
-        const { data: profiles, error: profilesError } =
-          await client.from("profiles")
-            .select("user_id, display_name")
-            .eq("user_id", session.user.id);
-
-        if (profilesError) {
-          summary.textContent = "Impossible de charger les noms.";
-        } else {
-          summary.innerHTML = "";
-
-          (profiles || []).forEach(profile => {
-            const playerCatches = (catches || []).filter(
-              c => c.user_id === profile.user_id
-            );
-
-            const species = [...new Set(
-              playerCatches.map(c => c.species)
-            )];
-
-            const biggest = playerCatches.reduce(
-              (max, c) => Math.max(max, Number(c.length_cm) || 0), 0
-            );
-
-            const points = playerCatches.reduce(
-              (sum, c) => sum + (Number(c.points) || 0), 0
-            );
-
-            const line = document.createElement("p");
-            line.textContent =
-              `${profile.display_name || "Participant"} : ` +
-              `${playerCatches.length} prise(s) · ` +
-              `${species.join(", ") || "Aucune espèce"} · ` +
-              `Plus grande : ${biggest} cm · ${points} points`;
-
-            summary.appendChild(line);
-          });
-        }
-      }
-    }
     area.appendChild(card);
   }
 }
