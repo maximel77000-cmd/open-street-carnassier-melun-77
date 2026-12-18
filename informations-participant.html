@@ -89,7 +89,16 @@
       message.textContent = "Connecte-toi pour continuer.";
       return;
     }
+const { error: metadataError } = await client.auth.updateUser({
+  data: {
+    display_name: displayName
+  }
+});
 
+if (metadataError) {
+  message.textContent = "Erreur : " + metadataError.message;
+  return;
+}
     const { error } = await client
       .from("profiles")
       .upsert({
