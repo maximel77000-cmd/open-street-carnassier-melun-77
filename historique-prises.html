@@ -38,6 +38,11 @@
       text-align: center;
     }
 
+    h2 {
+      font-size: 19px;
+      margin-top: 22px;
+    }
+
     .subtitle {
       text-align: center;
       color: #C5D8E8;
@@ -59,6 +64,33 @@
     .catch p {
       margin-bottom: 0;
       line-height: 1.6;
+    }
+
+    .participant-group {
+      background: #07182B;
+      border: 1px solid #285577;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 16px 0;
+    }
+
+    .participant-name {
+      color: #8EDCFA;
+      font-size: 19px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #285577;
+    }
+
+    .catch-row {
+      padding: 9px 0;
+      line-height: 1.5;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .catch-row:last-child {
+      border-bottom: none;
     }
 
     .message {
@@ -209,29 +241,67 @@ async function loadHistory() {
 
   historyArea.appendChild(total);
 
-  catches.forEach((item, index) => {
-    const card = document.createElement("div");
-    card.className = "catch";
+  if (isOrganizer) {
+    // Regroupement des prises par participant
+    const groups = {};
 
-    const name = document.createElement("strong");
+    catches.forEach(item => {
+      const userId = item.user_id;
 
-    if (isOrganizer) {
-      name.textContent =
-        profileNames[item.user_id] || "Participant";
-    } else {
+      if (!groups[userId]) {
+        groups[userId] = {
+          name: profileNames[userId] || "Participant",
+          catches: []
+        };
+      }
+
+      groups[userId].catches.push(item);
+    });
+
+    Object.values(groups)
+      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
+      .forEach(group => {
+        const card = document.createElement("div");
+        card.className = "participant-group";
+
+        const name = document.createElement("div");
+        name.className = "participant-name";
+        name.textContent = group.name;
+
+        card.appendChild(name);
+
+        group.catches.forEach(item => {
+          const details = document.createElement("div");
+          details.className = "catch-row";
+          details.textContent =
+            item.species + " — " + item.length_cm + " cm";
+
+          card.appendChild(details);
+        });
+
+        historyArea.appendChild(card);
+      });
+
+  } else {
+    // Historique personnel du participant
+    catches.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "catch";
+
+      const name = document.createElement("strong");
       name.textContent = "Prise n°" + (index + 1);
-    }
 
-    const details = document.createElement("p");
-    details.textContent =
-      "Espèce : " + item.species +
-      " · Taille : " + item.length_cm + " cm" +
-      " · Points : " + item.points;
+      const details = document.createElement("p");
+      details.textContent =
+        "Espèce : " + item.species +
+        " · Taille : " + item.length_cm + " cm" +
+        " · Points : " + item.points;
 
-    card.appendChild(name);
-    card.appendChild(details);
-    historyArea.appendChild(card);
-  });
+      card.appendChild(name);
+      card.appendChild(details);
+      historyArea.appendChild(card);
+    });
+  }
 }
 
 loadHistory();
