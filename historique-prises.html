@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07182B">
 <title>Galerie des prises - OPEN STREET CARNASSIER MELUN</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
 <style>
@@ -19,7 +20,7 @@ h1{font-family:Orbitron,sans-serif;font-size:21px;text-align:center}
 .catch-photo{display:block;width:100%;max-height:380px;object-fit:contain;background:#102A40;border-radius:9px;margin-bottom:10px}
 .catch-details{line-height:1.7}
 .catch-details strong{color:#8EDCFA}
-.photo-error{color:#FFD28A;font-size:13px;line-height:1.5}
+.photo-error{color:#FFD28A;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .pagination{display:flex;gap:10px;margin-top:20px}
 button,a{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#28A9D8;color:#07182B;text-align:center;text-decoration:none;font-size:15px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
@@ -29,6 +30,7 @@ button:disabled{opacity:.4;cursor:default}
 
 <body>
 <main>
+
 <h1>🎣 GALERIE DES PRISES</h1>
 <p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
 
@@ -41,21 +43,29 @@ button:disabled{opacity:.4;cursor:default}
 <button id="next">Suivant →</button>
 </div>
 
-<a class="secondary" id="backButton" href="mon-espace.html">← Retour à mon espace</a>
+<a class="secondary" id="backButton" href="mon-espace.html">
+← Retour à mon espace
+</a>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL="https://fgjumjogfgxpocaezoib.supabase.co";
 const SUPABASE_KEY="sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
-const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{
-    persistSession:true,
-    autoRefreshToken:true,
-    detectSessionInUrl:true
+const client=supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }
   }
-});
+);
 
 const historyArea=document.getElementById("history");
 const pagination=document.getElementById("pagination");
@@ -64,129 +74,122 @@ const nextButton=document.getElementById("next");
 const backButton=document.getElementById("backButton");
 
 const PAGE_SIZE=20;
+
 let allCatches=[];
 let currentPage=0;
 let isOrganizer=false;
 let profileNames={};
-const folderCache={};
 
-const competitionId=new URLSearchParams(location.search).get("competition_id");
+const competitionId=
+  new URLSearchParams(location.search).get("competition_id");
 
 if(competitionId){
-  backButton.href="mon-espace.html?competition_id="+encodeURIComponent(competitionId);
+  backButton.href=
+    "mon-espace.html?competition_id="+
+    encodeURIComponent(competitionId);
 }
 
 function addText(parent,tag,text,className){
   const element=document.createElement(tag);
   element.textContent=text;
-  if(className)element.className=className;
+
+  if(className){
+    element.className=className;
+  }
+
   parent.appendChild(element);
   return element;
 }
 
-/* Recherche automatique des photos du dossier */
-async function findPhotoPath(originalPath){
-  const parts=originalPath.split("/");
-  if(parts.length!==3)return null;
-
-  const folder=parts[0]+"/"+parts[1];
-  const filename=parts[2];
-
-  if(!folderCache[folder]){
-    folderCache[folder]=client.storage
-      .from("catch-photos")
-      .list(folder,{
-        limit:1000,
-        sortBy:{column:"name",order:"asc"}
-      });
-  }
-
-  const {data,error}=await folderCache[folder];
-
-  if(error||!data)return null;
-
-  const prefix=filename.substring(0,10);
-
-  const candidates=data
-    .filter(file=>file.name && file.name.toLowerCase().endsWith(".jpg"))
-    .filter(file=>file.name.startsWith(prefix));
-
-  if(candidates.length===0)return null;
-
-  if(candidates.some(file=>file.name===filename)){
-    return folder+"/"+filename;
-  }
-
-  const requestedNumber=Number(filename.replace(".jpg",""));
-
-  candidates.sort((a,b)=>{
-    const numberA=Number(a.name.replace(".jpg",""));
-    const numberB=Number(b.name.replace(".jpg",""));
-    return Math.abs(numberA-requestedNumber)-Math.abs(numberB-requestedNumber);
-  });
-
-  return folder+"/"+candidates[0].name;
-}
-
-async function getPhotoUrl(path){
-  let result=await client.storage
-    .from("catch-photos")
-    .createSignedUrl(path,3600);
-
-  if(!result.error&&result.data?.signedUrl){
-    return result.data.signedUrl;
-  }
-
-  const alternativePath=await findPhotoPath(path);
-
-  if(!alternativePath)return null;
-
-  result=await client.storage
-    .from("catch-photos")
-    .createSignedUrl(alternativePath,3600);
-
-  if(result.error||!result.data?.signedUrl)return null;
-
-  return result.data.signedUrl;
-}
-
+/* Création de l'URL temporaire et affichage de l'erreur exacte */
 async function displayPhoto(item,container){
+
   if(!item.photo_path){
-    addText(container,"p","Aucune photo enregistrée pour cette prise.","photo-error");
+    addText(
+      container,
+      "p",
+      "Aucune photo enregistrée pour cette prise.",
+      "photo-error"
+    );
     return;
   }
 
-  const loading=addText(container,"p","Chargement de la photo...","message");
+  const loading=addText(
+    container,
+    "p",
+    "Chargement de la photo...",
+    "message"
+  );
 
   try{
-    const url=await getPhotoUrl(item.photo_path);
+
+    const {data,error}=await client.storage
+      .from("catch-photos")
+      .createSignedUrl(item.photo_path,3600);
+
     loading.remove();
 
-    if(!url){
-      addText(container,"p","Photo introuvable ou accès refusé dans le stockage.","photo-error");
+    if(error){
+
+      addText(
+        container,
+        "p",
+        "Erreur Supabase : "+error.message+
+        (error.statusCode ? " (code "+error.statusCode+")" : ""),
+        "photo-error"
+      );
+
+      return;
+    }
+
+    if(!data || !data.signedUrl){
+
+      addText(
+        container,
+        "p",
+        "Supabase n'a pas fourni d'URL temporaire.",
+        "photo-error"
+      );
+
       return;
     }
 
     const img=document.createElement("img");
+
     img.className="catch-photo";
     img.alt="Photo de la prise";
     img.loading="lazy";
     img.decoding="async";
-    img.src=url;
+    img.src=data.signedUrl;
 
     img.onerror=()=>{
       img.remove();
-      addText(container,"p","La photo n'a pas pu être téléchargée.","photo-error");
+
+      addText(
+        container,
+        "p",
+        "L'URL temporaire existe, mais le téléchargement de la photo a échoué.",
+        "photo-error"
+      );
     };
 
     container.prepend(img);
+
   }catch(error){
+
     loading.remove();
-    addText(container,"p","Erreur photo : "+(error.message||"Erreur inconnue"),"photo-error");
+
+    addText(
+      container,
+      "p",
+      "Erreur inattendue : "+(error.message||"Erreur inconnue"),
+      "photo-error"
+    );
   }
 }
 
 function createCatchCard(item,index){
+
   const card=document.createElement("div");
   card.className="catch";
 
@@ -200,59 +203,106 @@ function createCatchCard(item,index){
   addText(details,"div","Points : "+item.points);
 
   card.appendChild(details);
+
   displayPhoto(item,card);
 
   return card;
 }
 
 function renderPage(){
+
   historyArea.innerHTML="";
 
   const start=currentPage*PAGE_SIZE;
-  const pageItems=allCatches.slice(start,start+PAGE_SIZE);
-  const totalPages=Math.ceil(allCatches.length/PAGE_SIZE);
+
+  const pageItems=allCatches.slice(
+    start,
+    start+PAGE_SIZE
+  );
+
+  const totalPages=Math.ceil(
+    allCatches.length/PAGE_SIZE
+  );
 
   addText(
     historyArea,
     "p",
-    allCatches.length+" prise(s) validée(s) — Page "+(currentPage+1)+" / "+totalPages,
+    allCatches.length+
+    " prise(s) validée(s) — Page "+
+    (currentPage+1)+
+    " / "+totalPages,
     "message"
   );
 
   if(isOrganizer){
+
     const groups={};
 
     pageItems.forEach(item=>{
-      if(!groups[item.user_id])groups[item.user_id]=[];
+
+      if(!groups[item.user_id]){
+        groups[item.user_id]=[];
+      }
+
       groups[item.user_id].push(item);
     });
 
     Object.keys(groups)
-      .sort((a,b)=>(profileNames[a]||"Participant").localeCompare(profileNames[b]||"Participant","fr"))
+      .sort((a,b)=>
+        (profileNames[a]||"Participant")
+          .localeCompare(
+            profileNames[b]||"Participant",
+            "fr"
+          )
+      )
       .forEach(userId=>{
+
         const group=document.createElement("div");
         group.className="participant-group";
 
-        addText(group,"div",profileNames[userId]||"Participant","participant-name");
+        addText(
+          group,
+          "div",
+          profileNames[userId]||"Participant",
+          "participant-name"
+        );
 
         groups[userId].forEach(item=>{
-          group.appendChild(createCatchCard(item,allCatches.indexOf(item)+1));
+
+          group.appendChild(
+            createCatchCard(
+              item,
+              allCatches.indexOf(item)+1
+            )
+          );
         });
 
         historyArea.appendChild(group);
       });
+
   }else{
+
     pageItems.forEach(item=>{
-      historyArea.appendChild(createCatchCard(item,allCatches.indexOf(item)+1));
+
+      historyArea.appendChild(
+        createCatchCard(
+          item,
+          allCatches.indexOf(item)+1
+        )
+      );
     });
   }
 
   pagination.hidden=allCatches.length<=PAGE_SIZE;
+
   previousButton.disabled=currentPage===0;
-  nextButton.disabled=start+PAGE_SIZE>=allCatches.length;
+
+  nextButton.disabled=
+    start+PAGE_SIZE>=allCatches.length;
 }
 
 previousButton.onclick=()=>{
+
   if(currentPage>0){
     currentPage--;
     renderPage();
@@ -260,6 +310,7 @@ previousButton.onclick=()=>{
 };
 
 nextButton.onclick=()=>{
+
   if((currentPage+1)*PAGE_SIZE<allCatches.length){
     currentPage++;
     renderPage();
@@ -267,19 +318,26 @@ nextButton.onclick=()=>{
 };
 
 async function loadHistory(){
+
   if(!competitionId){
     historyArea.textContent="Compétition introuvable.";
     return;
   }
 
-  const {data:{session},error:sessionError}=await client.auth.getSession();
+  const {
+    data:{session},
+    error:sessionError
+  }=await client.auth.getSession();
 
   if(sessionError||!session){
     location.href="connexion.html";
     return;
   }
 
-  const {data:membership,error:membershipError}=await client
+  const {
+    data:membership,
+    error:membershipError
+  }=await client
     .from("memberships")
     .select("role")
     .eq("competition_id",competitionId)
@@ -287,44 +345,69 @@ async function loadHistory(){
     .maybeSingle();
 
   if(membershipError||!membership){
-    historyArea.textContent="Accès non autorisé à cette compétition.";
+    historyArea.textContent=
+      "Accès non autorisé à cette compétition.";
     return;
   }
 
   isOrganizer=membership.role==="organizer";
 
-  const {data:catches,error}=await client.rpc(
+  const {
+    data:catches,
+    error
+  }=await client.rpc(
     "get_competition_validated_catches_with_photos_secure",
-    {p_competition_id:competitionId}
+    {
+      p_competition_id:competitionId
+    }
   );
 
   if(error){
-    historyArea.textContent="Impossible de charger les prises : "+error.message;
+
+    historyArea.textContent=
+      "Impossible de charger les prises : "+
+      error.message;
+
     return;
   }
 
   allCatches=catches||[];
 
   if(allCatches.length===0){
-    historyArea.textContent="Aucune prise validée pour le moment.";
+
+    historyArea.textContent=
+      "Aucune prise validée pour le moment.";
+
     return;
   }
 
   if(isOrganizer){
-    const userIds=[...new Set(allCatches.map(c=>c.user_id))];
 
-    const {data:profiles,error:profilesError}=await client
+    const userIds=[
+      ...new Set(allCatches.map(c=>c.user_id))
+    ];
+
+    const {
+      data:profiles,
+      error:profilesError
+    }=await client
       .from("profiles")
       .select("user_id,display_name")
       .in("user_id",userIds);
 
     if(profilesError){
-      historyArea.textContent="Impossible de charger les participants : "+profilesError.message;
+
+      historyArea.textContent=
+        "Impossible de charger les participants : "+
+        profilesError.message;
+
       return;
     }
 
     (profiles||[]).forEach(profile=>{
-      profileNames[profile.user_id]=profile.display_name||"Participant";
+
+      profileNames[profile.user_id]=
+        profile.display_name||"Participant";
     });
   }
 
@@ -333,5 +416,6 @@ async function loadHistory(){
 
 loadHistory();
 </script>
+
 </body>
 </html>
