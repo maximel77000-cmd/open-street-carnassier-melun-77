@@ -101,7 +101,7 @@ function addText(parent,tag,text,className){
   return element;
 }
 
-/* Création de l'URL temporaire et affichage de l'erreur exacte */
+/* Affichage du chemin exact et diagnostic Supabase */
 async function displayPhoto(item,container){
 
   if(!item.photo_path){
@@ -113,6 +113,14 @@ async function displayPhoto(item,container){
     );
     return;
   }
+
+  // Affiche le chemin réellement transmis à Supabase
+  addText(
+    container,
+    "p",
+    "Chemin demandé : "+item.photo_path,
+    "photo-error"
+  );
 
   const loading=addText(
     container,
