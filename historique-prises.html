@@ -57,6 +57,7 @@ h1 {
 }
 
 .catch-photo {
+  display: block;
   width: 100%;
   max-height: 380px;
   object-fit: contain;
@@ -70,6 +71,12 @@ h1 {
 }
 
 .catch-details strong { color: #8EDCFA; }
+
+.photo-error {
+  color: #FFD28A;
+  font-size: 13px;
+  line-height: 1.5;
+}
 
 .pagination {
   display: flex;
@@ -107,6 +114,7 @@ button:disabled {
 
 <body>
 <main>
+
 <h1>🎣 GALERIE DES PRISES</h1>
 <p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
 
@@ -119,7 +127,10 @@ button:disabled {
 <button id="next">Suivant →</button>
 </div>
 
-<a class="secondary" href="mon-espace.html">← Retour à mon espace</a>
+<a class="secondary" id="backButton" href="mon-espace.html">
+← Retour à mon espace
+</a>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -128,71 +139,129 @@ button:disabled {
 const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
 const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
-const client = supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{
-    persistSession:true,
-    autoRefreshToken:true,
-    detectSessionInUrl:true
+const client = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
   }
-});
+);
 
 const historyArea = document.getElementById("history");
 const pagination = document.getElementById("pagination");
 const previousButton = document.getElementById("previous");
 const nextButton = document.getElementById("next");
+const backButton = document.getElementById("backButton");
 
 const PAGE_SIZE = 20;
+
 let allCatches = [];
 let currentPage = 0;
 let isOrganizer = false;
 let profileNames = {};
 
-function addText(parent,tag,text,className) {
+const competitionId =
+  new URLSearchParams(window.location.search)
+    .get("competition_id");
+
+if (competitionId) {
+  backButton.href =
+    "mon-espace.html?competition_id=" +
+    encodeURIComponent(competitionId);
+}
+
+function addText(parent, tag, text, className) {
   const element = document.createElement(tag);
   element.textContent = text;
-  if (className) element.className = className;
+
+  if (className) {
+    element.className = className;
+  }
+
   parent.appendChild(element);
   return element;
 }
 
-async function displayPhoto(item,container) {
+async function displayPhoto(item, container) {
+
   if (!item.photo_path) {
-    addText(container,"p","Aucune photo disponible.","message");
+    addText(
+      container,
+      "p",
+      "Aucune photo enregistrée pour cette prise.",
+      "photo-error"
+    );
     return;
   }
 
-  const {data,error} = await client.storage
-    .from("catch-photos")
-    .createSignedUrl(item.photo_path,3600);
+  try {
+    const { data, error } = await client.storage
+      .from("catch-photos")
+      .createSignedUrl(item.photo_path, 3600);
 
-  if (error || !data?.signedUrl) {
-    addText(container,"p","Photo momentanément indisponible.","message");
-    return;
+    if (error || !data?.signedUrl) {
+      addText(
+        container,
+        "p",
+        "Erreur photo : " +
+        (error?.message || "URL temporaire indisponible."),
+        "photo-error"
+      );
+      return;
+    }
+
+    const img = document.createElement("img");
+
+    img.className = "catch-photo";
+    img.alt = "Photo de la prise";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = data.signedUrl;
+
+    img.onerror = () => {
+      img.remove();
+
+      addText(
+        container,
+        "p",
+        "La photo n'a pas pu être téléchargée.",
+        "photo-error"
+      );
+    };
+
+    container.prepend(img);
+
+  } catch (error) {
+    addText(
+      container,
+      "p",
+      "Erreur photo : " +
+      (error.message || "Erreur inconnue."),
+      "photo-error"
+    );
   }
-
-  const img = document.createElement("img");
-  img.className = "catch-photo";
-  img.alt = "Photo de la prise";
-  img.loading = "lazy";
-  img.src = data.signedUrl;
-  container.prepend(img);
 }
 
-function createCatchCard(item,index) {
+function createCatchCard(item, index) {
   const card = document.createElement("div");
   card.className = "catch";
 
-  addText(card,"strong","Prise n°"+(index+1));
+  addText(card, "strong", "Prise n°" + index);
 
   const details = document.createElement("div");
   details.className = "catch-details";
 
-  addText(details,"div","Espèce : "+item.species);
-  addText(details,"div","Taille : "+item.length_cm+" cm");
-  addText(details,"div","Points : "+item.points);
+  addText(details, "div", "Espèce : " + item.species);
+  addText(details, "div", "Taille : " + item.length_cm + " cm");
+  addText(details, "div", "Points : " + item.points);
 
   card.appendChild(details);
-  displayPhoto(item,card);
+
+  displayPhoto(item, card);
 
   return card;
 }
@@ -201,52 +270,88 @@ function renderPage() {
   historyArea.innerHTML = "";
 
   const start = currentPage * PAGE_SIZE;
-  const pageItems = allCatches.slice(start,start+PAGE_SIZE);
+  const pageItems = allCatches.slice(
+    start,
+    start + PAGE_SIZE
+  );
+
+  const totalPages = Math.ceil(
+    allCatches.length / PAGE_SIZE
+  );
 
   addText(
     historyArea,
     "p",
-    allCatches.length+" prise(s) validée(s) — Page "+
-    (currentPage+1)+" / "+Math.ceil(allCatches.length/PAGE_SIZE),
+    allCatches.length +
+    " prise(s) validée(s) — Page " +
+    (currentPage + 1) +
+    " / " + totalPages,
     "message"
   );
 
   if (isOrganizer) {
+
     const groups = {};
 
     pageItems.forEach(item => {
       if (!groups[item.user_id]) {
         groups[item.user_id] = [];
       }
+
       groups[item.user_id].push(item);
     });
 
-    Object.keys(groups).forEach(userId => {
-      const group = document.createElement("div");
-      group.className = "participant-group";
+    Object.keys(groups)
+      .sort((a, b) =>
+        (profileNames[a] || "Participant")
+          .localeCompare(
+            profileNames[b] || "Participant",
+            "fr"
+          )
+      )
+      .forEach(userId => {
 
-      addText(
-        group,
-        "div",
-        profileNames[userId] || "Participant",
-        "participant-name"
-      );
+        const group = document.createElement("div");
+        group.className = "participant-group";
 
-      groups[userId].forEach((item,index) => {
-        group.appendChild(createCatchCard(item,index+1+start));
+        addText(
+          group,
+          "div",
+          profileNames[userId] || "Participant",
+          "participant-name"
+        );
+
+        groups[userId].forEach(item => {
+          group.appendChild(
+            createCatchCard(
+              item,
+              allCatches.indexOf(item) + 1
+            )
+          );
+        });
+
+        historyArea.appendChild(group);
       });
 
-      historyArea.appendChild(group);
-    });
   } else {
-    pageItems.forEach((item,index) => {
-      historyArea.appendChild(createCatchCard(item,index+1+start));
+
+    pageItems.forEach(item => {
+      historyArea.appendChild(
+        createCatchCard(
+          item,
+          allCatches.indexOf(item) + 1
+        )
+      );
     });
   }
 
-  pagination.hidden = allCatches.length <= PAGE_SIZE;
+  pagination.hidden =
+    allCatches.length <= PAGE_SIZE;
+
   previousButton.disabled = currentPage === 0;
-  nextButton.disabled = start+PAGE_SIZE >= allCatches.length;
+
+  nextButton.disabled =
+    start + PAGE_SIZE >= allCatches.length;
 }
 
 previousButton.onclick = () => {
@@ -257,66 +362,88 @@ previousButton.onclick = () => {
 };
 
 nextButton.onclick = () => {
-  if ((currentPage+1)*PAGE_SIZE < allCatches.length) {
+  if ((currentPage + 1) * PAGE_SIZE < allCatches.length) {
     currentPage++;
     renderPage();
   }
 };
 
 async function loadHistory() {
-  const competitionId =
-    new URLSearchParams(location.search).get("competition_id");
 
   if (!competitionId) {
-    historyArea.textContent = "Compétition introuvable.";
+    historyArea.textContent =
+      "Compétition introuvable.";
     return;
   }
 
-  const {data:{session}} = await client.auth.getSession();
+  const {
+    data: { session },
+    error: sessionError
+  } = await client.auth.getSession();
 
-  if (!session) {
-    location.href = "connexion.html";
+  if (sessionError || !session) {
+    window.location.href = "connexion.html";
     return;
   }
 
-  const {data:membership,error:membershipError} = await client
+  const {
+    data: membership,
+    error: membershipError
+  } = await client
     .from("memberships")
     .select("role")
-    .eq("competition_id",competitionId)
-    .eq("user_id",session.user.id)
+    .eq("competition_id", competitionId)
+    .eq("user_id", session.user.id)
     .maybeSingle();
 
   if (membershipError || !membership) {
-    historyArea.textContent = "Accès non autorisé.";
+    historyArea.textContent =
+      "Accès non autorisé à cette compétition.";
     return;
   }
 
   isOrganizer = membership.role === "organizer";
 
-  const {data:catches,error} = await client.rpc(
+  const { data: catches, error } = await client.rpc(
     "get_competition_validated_catches_with_photos_secure",
-    {p_competition_id:competitionId}
+    {
+      p_competition_id: competitionId
+    }
   );
 
   if (error) {
-    historyArea.textContent = "Erreur : "+error.message;
+    historyArea.textContent =
+      "Impossible de charger les prises : " +
+      error.message;
     return;
   }
 
   allCatches = catches || [];
 
   if (allCatches.length === 0) {
-    historyArea.textContent = "Aucune prise validée pour le moment.";
+    historyArea.textContent =
+      "Aucune prise validée pour le moment.";
     return;
   }
 
   if (isOrganizer) {
-    const userIds = [...new Set(allCatches.map(c => c.user_id))];
 
-    const {data:profiles} = await client
-      .from("profiles")
-      .select("user_id,display_name")
-      .in("user_id",userIds);
+    const userIds = [
+      ...new Set(allCatches.map(c => c.user_id))
+    ];
+
+    const { data: profiles, error: profilesError } =
+      await client
+        .from("profiles")
+        .select("user_id,display_name")
+        .in("user_id", userIds);
+
+    if (profilesError) {
+      historyArea.textContent =
+        "Impossible de charger les participants : " +
+        profilesError.message;
+      return;
+    }
 
     (profiles || []).forEach(profile => {
       profileNames[profile.user_id] =
@@ -329,5 +456,6 @@ async function loadHistory() {
 
 loadHistory();
 </script>
+
 </body>
 </html>
