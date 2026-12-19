@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -105,6 +104,21 @@ button:disabled {
   color: white;
 }
 
+.close-access {
+  background: #C94C59;
+  color: white;
+}
+
+.open-access {
+  background: #36C98F;
+  color: #07182B;
+}
+
+.access-status {
+  font-weight: bold;
+  font-size: 17px;
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -177,6 +191,26 @@ button:disabled {
 <p id="message">Chargement des données...</p>
 
 <div class="card">
+  <h2>🔒 Accès des participants</h2>
+
+  <p id="accessStatus" class="access-status">
+    Vérification de l'accès...
+  </p>
+
+  <p id="accessDescription">
+    Gestion de l'accès à la compétition.
+  </p>
+
+  <button
+    type="button"
+    id="accessButton"
+    disabled
+  >
+    Chargement...
+  </button>
+</div>
+
+<div class="card">
   <h2>📊 Tableau de bord de la compétition</h2>
   <p>Suivi général de la compétition.</p>
 
@@ -215,11 +249,13 @@ button:disabled {
 </div>
 
 <div id="catches"></div>
+
 <button
   type="button"
   onclick="window.location.href='mon-espace.html'">
   ← Retour à mon espace
 </button>
+
 </main>
 
 <script>
@@ -230,6 +266,76 @@ const client = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+let competitionId = null;
+let participantsOpen = true;
+let map = null;
+
+function displayAccessStatus() {
+  const status = document.getElementById("accessStatus");
+  const description = document.getElementById("accessDescription");
+  const button = document.getElementById("accessButton");
+
+  if (participantsOpen) {
+    status.textContent = "🟢 Accès participants OUVERT";
+    description.textContent =
+      "Les participants peuvent accéder à leur espace et déclarer leurs prises.";
+
+    button.textContent = "🔒 Fermer l'accès participants";
+    button.className = "close-access";
+  } else {
+    status.textContent = "🔴 Accès participants FERMÉ";
+    description.textContent =
+      "Les participants ne peuvent plus accéder aux fonctionnalités de la compétition.";
+
+    button.textContent = "🔓 Rouvrir l'accès participants";
+    button.className = "open-access";
+  }
+
+  button.disabled = false;
+}
+
+async function changeParticipantsAccess() {
+  const button = document.getElementById("accessButton");
+  const message = document.getElementById("message");
+
+  const newState = !participantsOpen;
+
+  const confirmation = newState
+    ? "Voulez-vous rouvrir l'accès aux participants ?"
+    : "Voulez-vous fermer l'accès aux participants ?";
+
+  if (!confirm(confirmation)) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Modification en cours...";
+  message.textContent = "Mise à jour de l'accès...";
+
+  const { data, error } = await client
+    .from("competitions")
+    .update({ participants_open: newState })
+    .eq("id", competitionId)
+    .select("participants_open")
+    .single();
+
+  if (error) {
+    message.textContent =
+      "Impossible de modifier l'accès : " + error.message;
+
+    displayAccessStatus();
+    return;
+  }
+
+  participantsOpen = data.participants_open;
+
+  displayAccessStatus();
+
+  message.textContent = participantsOpen
+    ? "L'accès des participants est maintenant ouvert."
+    : "L'accès des participants est maintenant fermé.";
+}
 
 async function loadCatches() {
   const message = document.getElementById("message");
@@ -260,15 +366,40 @@ async function loadCatches() {
     return;
   }
 
-  const competitionId = memberships[0].competition_id;
+  competitionId = memberships[0].competition_id;
+
+  // ÉTAT DE L'ACCÈS PARTICIPANTS
+
+  const { data: competition, error: competitionError } =
+    await client
+      .from("competitions")
+      .select("participants_open")
+      .eq("id", competitionId)
+      .single();
+
+  if (competitionError) {
+    message.textContent =
+      "Erreur de lecture de la compétition : " +
+      competitionError.message;
+    return;
+  }
+
+  participantsOpen = competition.participants_open !== false;
+
+  displayAccessStatus();
+
+  document.getElementById("accessButton").onclick =
+    changeParticipantsAccess;
 
   // CARTE GPS
 
-  const map = L.map("catchMap").setView([48.54, 2.66], 12);
+  if (!map) {
+    map = L.map("catchMap").setView([48.54, 2.66], 12);
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap"
-  }).addTo(map);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+  }
 
   const mapMessage = document.getElementById("mapMessage");
 
