@@ -6,115 +6,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07182B">
 <title>Galerie des prises - OPEN STREET CARNASSIER MELUN</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 20px 14px;
-  min-height: 100vh;
-  background: linear-gradient(145deg,#07182B,#123B63);
-  color: white;
-  font-family: Roboto,sans-serif;
-}
-
-main {
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 22px;
-  background: rgba(18,59,99,.95);
-  border-radius: 20px;
-}
-
-h1 {
-  font-family: Orbitron,sans-serif;
-  font-size: 21px;
-  text-align: center;
-}
-
-.subtitle,.message {
-  text-align: center;
-  color: #C5D8E8;
-  line-height: 1.5;
-}
-
-.catch,.participant-group {
-  background: #07182B;
-  border: 1px solid #285577;
-  padding: 14px;
-  border-radius: 12px;
-  margin: 14px 0;
-}
-
-.participant-name {
-  color: #8EDCFA;
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-
-.catch-photo {
-  display: block;
-  width: 100%;
-  max-height: 380px;
-  object-fit: contain;
-  background: #102A40;
-  border-radius: 9px;
-  margin-bottom: 10px;
-}
-
-.catch-details {
-  line-height: 1.7;
-}
-
-.catch-details strong { color: #8EDCFA; }
-
-.photo-error {
-  color: #FFD28A;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.pagination {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-button,a {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  border: 0;
-  border-radius: 10px;
-  background: #28A9D8;
-  color: #07182B;
-  text-align: center;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: .4;
-  cursor: default;
-}
-
-.secondary {
-  background: #315B7B;
-  color: white;
-  margin-top: 18px;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px;min-height:100vh;background:linear-gradient(145deg,#07182B,#123B63);color:white;font-family:Roboto,sans-serif}
+main{max-width:700px;margin:20px auto;padding:22px;background:rgba(18,59,99,.95);border-radius:20px}
+h1{font-family:Orbitron,sans-serif;font-size:21px;text-align:center}
+.subtitle,.message{text-align:center;color:#C5D8E8;line-height:1.5}
+.catch,.participant-group{background:#07182B;border:1px solid #285577;padding:14px;border-radius:12px;margin:14px 0}
+.participant-name{color:#8EDCFA;font-size:18px;font-weight:bold;margin-bottom:12px}
+.catch-photo{display:block;width:100%;max-height:380px;object-fit:contain;background:#102A40;border-radius:9px;margin-bottom:10px}
+.catch-details{line-height:1.7}
+.catch-details strong{color:#8EDCFA}
+.photo-error{color:#FFD28A;font-size:13px;line-height:1.5}
+.pagination{display:flex;gap:10px;margin-top:20px}
+button,a{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#28A9D8;color:#07182B;text-align:center;text-decoration:none;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.secondary{background:#315B7B;color:white;margin-top:18px}
 </style>
 </head>
 
 <body>
 <main>
-
 <h1>🎣 GALERIE DES PRISES</h1>
 <p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
 
@@ -127,327 +41,290 @@ button:disabled {
 <button id="next">Suivant →</button>
 </div>
 
-<a class="secondary" id="backButton" href="mon-espace.html">
-← Retour à mon espace
-</a>
-
+<a class="secondary" id="backButton" href="mon-espace.html">← Retour à mon espace</a>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
-const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
+const SUPABASE_URL="https://fgjumjogfgxpocaezoib.supabase.co";
+const SUPABASE_KEY="sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
-const client = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true
   }
-);
+});
 
-const historyArea = document.getElementById("history");
-const pagination = document.getElementById("pagination");
-const previousButton = document.getElementById("previous");
-const nextButton = document.getElementById("next");
-const backButton = document.getElementById("backButton");
+const historyArea=document.getElementById("history");
+const pagination=document.getElementById("pagination");
+const previousButton=document.getElementById("previous");
+const nextButton=document.getElementById("next");
+const backButton=document.getElementById("backButton");
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE=20;
+let allCatches=[];
+let currentPage=0;
+let isOrganizer=false;
+let profileNames={};
+const folderCache={};
 
-let allCatches = [];
-let currentPage = 0;
-let isOrganizer = false;
-let profileNames = {};
+const competitionId=new URLSearchParams(location.search).get("competition_id");
 
-const competitionId =
-  new URLSearchParams(window.location.search)
-    .get("competition_id");
-
-if (competitionId) {
-  backButton.href =
-    "mon-espace.html?competition_id=" +
-    encodeURIComponent(competitionId);
+if(competitionId){
+  backButton.href="mon-espace.html?competition_id="+encodeURIComponent(competitionId);
 }
 
-function addText(parent, tag, text, className) {
-  const element = document.createElement(tag);
-  element.textContent = text;
-
-  if (className) {
-    element.className = className;
-  }
-
+function addText(parent,tag,text,className){
+  const element=document.createElement(tag);
+  element.textContent=text;
+  if(className)element.className=className;
   parent.appendChild(element);
   return element;
 }
 
-async function displayPhoto(item, container) {
+/* Recherche automatique des photos du dossier */
+async function findPhotoPath(originalPath){
+  const parts=originalPath.split("/");
+  if(parts.length!==3)return null;
 
-  if (!item.photo_path) {
-    addText(
-      container,
-      "p",
-      "Aucune photo enregistrée pour cette prise.",
-      "photo-error"
-    );
+  const folder=parts[0]+"/"+parts[1];
+  const filename=parts[2];
+
+  if(!folderCache[folder]){
+    folderCache[folder]=client.storage
+      .from("catch-photos")
+      .list(folder,{
+        limit:1000,
+        sortBy:{column:"name",order:"asc"}
+      });
+  }
+
+  const {data,error}=await folderCache[folder];
+
+  if(error||!data)return null;
+
+  const prefix=filename.substring(0,10);
+
+  const candidates=data
+    .filter(file=>file.name && file.name.toLowerCase().endsWith(".jpg"))
+    .filter(file=>file.name.startsWith(prefix));
+
+  if(candidates.length===0)return null;
+
+  if(candidates.some(file=>file.name===filename)){
+    return folder+"/"+filename;
+  }
+
+  const requestedNumber=Number(filename.replace(".jpg",""));
+
+  candidates.sort((a,b)=>{
+    const numberA=Number(a.name.replace(".jpg",""));
+    const numberB=Number(b.name.replace(".jpg",""));
+    return Math.abs(numberA-requestedNumber)-Math.abs(numberB-requestedNumber);
+  });
+
+  return folder+"/"+candidates[0].name;
+}
+
+async function getPhotoUrl(path){
+  let result=await client.storage
+    .from("catch-photos")
+    .createSignedUrl(path,3600);
+
+  if(!result.error&&result.data?.signedUrl){
+    return result.data.signedUrl;
+  }
+
+  const alternativePath=await findPhotoPath(path);
+
+  if(!alternativePath)return null;
+
+  result=await client.storage
+    .from("catch-photos")
+    .createSignedUrl(alternativePath,3600);
+
+  if(result.error||!result.data?.signedUrl)return null;
+
+  return result.data.signedUrl;
+}
+
+async function displayPhoto(item,container){
+  if(!item.photo_path){
+    addText(container,"p","Aucune photo enregistrée pour cette prise.","photo-error");
     return;
   }
 
-  try {
-    const { data, error } = await client.storage
-      .from("catch-photos")
-      .createSignedUrl(item.photo_path, 3600);
+  const loading=addText(container,"p","Chargement de la photo...","message");
 
-    if (error || !data?.signedUrl) {
-      addText(
-        container,
-        "p",
-        "Erreur photo : " +
-        (error?.message || "URL temporaire indisponible."),
-        "photo-error"
-      );
+  try{
+    const url=await getPhotoUrl(item.photo_path);
+    loading.remove();
+
+    if(!url){
+      addText(container,"p","Photo introuvable ou accès refusé dans le stockage.","photo-error");
       return;
     }
 
-    const img = document.createElement("img");
+    const img=document.createElement("img");
+    img.className="catch-photo";
+    img.alt="Photo de la prise";
+    img.loading="lazy";
+    img.decoding="async";
+    img.src=url;
 
-    img.className = "catch-photo";
-    img.alt = "Photo de la prise";
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.src = data.signedUrl;
-
-    img.onerror = () => {
+    img.onerror=()=>{
       img.remove();
-
-      addText(
-        container,
-        "p",
-        "La photo n'a pas pu être téléchargée.",
-        "photo-error"
-      );
+      addText(container,"p","La photo n'a pas pu être téléchargée.","photo-error");
     };
 
     container.prepend(img);
-
-  } catch (error) {
-    addText(
-      container,
-      "p",
-      "Erreur photo : " +
-      (error.message || "Erreur inconnue."),
-      "photo-error"
-    );
+  }catch(error){
+    loading.remove();
+    addText(container,"p","Erreur photo : "+(error.message||"Erreur inconnue"),"photo-error");
   }
 }
 
-function createCatchCard(item, index) {
-  const card = document.createElement("div");
-  card.className = "catch";
+function createCatchCard(item,index){
+  const card=document.createElement("div");
+  card.className="catch";
 
-  addText(card, "strong", "Prise n°" + index);
+  addText(card,"strong","Prise n°"+index);
 
-  const details = document.createElement("div");
-  details.className = "catch-details";
+  const details=document.createElement("div");
+  details.className="catch-details";
 
-  addText(details, "div", "Espèce : " + item.species);
-  addText(details, "div", "Taille : " + item.length_cm + " cm");
-  addText(details, "div", "Points : " + item.points);
+  addText(details,"div","Espèce : "+item.species);
+  addText(details,"div","Taille : "+item.length_cm+" cm");
+  addText(details,"div","Points : "+item.points);
 
   card.appendChild(details);
-
-  displayPhoto(item, card);
+  displayPhoto(item,card);
 
   return card;
 }
 
-function renderPage() {
-  historyArea.innerHTML = "";
+function renderPage(){
+  historyArea.innerHTML="";
 
-  const start = currentPage * PAGE_SIZE;
-  const pageItems = allCatches.slice(
-    start,
-    start + PAGE_SIZE
-  );
-
-  const totalPages = Math.ceil(
-    allCatches.length / PAGE_SIZE
-  );
+  const start=currentPage*PAGE_SIZE;
+  const pageItems=allCatches.slice(start,start+PAGE_SIZE);
+  const totalPages=Math.ceil(allCatches.length/PAGE_SIZE);
 
   addText(
     historyArea,
     "p",
-    allCatches.length +
-    " prise(s) validée(s) — Page " +
-    (currentPage + 1) +
-    " / " + totalPages,
+    allCatches.length+" prise(s) validée(s) — Page "+(currentPage+1)+" / "+totalPages,
     "message"
   );
 
-  if (isOrganizer) {
+  if(isOrganizer){
+    const groups={};
 
-    const groups = {};
-
-    pageItems.forEach(item => {
-      if (!groups[item.user_id]) {
-        groups[item.user_id] = [];
-      }
-
+    pageItems.forEach(item=>{
+      if(!groups[item.user_id])groups[item.user_id]=[];
       groups[item.user_id].push(item);
     });
 
     Object.keys(groups)
-      .sort((a, b) =>
-        (profileNames[a] || "Participant")
-          .localeCompare(
-            profileNames[b] || "Participant",
-            "fr"
-          )
-      )
-      .forEach(userId => {
+      .sort((a,b)=>(profileNames[a]||"Participant").localeCompare(profileNames[b]||"Participant","fr"))
+      .forEach(userId=>{
+        const group=document.createElement("div");
+        group.className="participant-group";
 
-        const group = document.createElement("div");
-        group.className = "participant-group";
+        addText(group,"div",profileNames[userId]||"Participant","participant-name");
 
-        addText(
-          group,
-          "div",
-          profileNames[userId] || "Participant",
-          "participant-name"
-        );
-
-        groups[userId].forEach(item => {
-          group.appendChild(
-            createCatchCard(
-              item,
-              allCatches.indexOf(item) + 1
-            )
-          );
+        groups[userId].forEach(item=>{
+          group.appendChild(createCatchCard(item,allCatches.indexOf(item)+1));
         });
 
         historyArea.appendChild(group);
       });
-
-  } else {
-
-    pageItems.forEach(item => {
-      historyArea.appendChild(
-        createCatchCard(
-          item,
-          allCatches.indexOf(item) + 1
-        )
-      );
+  }else{
+    pageItems.forEach(item=>{
+      historyArea.appendChild(createCatchCard(item,allCatches.indexOf(item)+1));
     });
   }
 
-  pagination.hidden =
-    allCatches.length <= PAGE_SIZE;
-
-  previousButton.disabled = currentPage === 0;
-
-  nextButton.disabled =
-    start + PAGE_SIZE >= allCatches.length;
+  pagination.hidden=allCatches.length<=PAGE_SIZE;
+  previousButton.disabled=currentPage===0;
+  nextButton.disabled=start+PAGE_SIZE>=allCatches.length;
 }
 
-previousButton.onclick = () => {
-  if (currentPage > 0) {
+previousButton.onclick=()=>{
+  if(currentPage>0){
     currentPage--;
     renderPage();
   }
 };
 
-nextButton.onclick = () => {
-  if ((currentPage + 1) * PAGE_SIZE < allCatches.length) {
+nextButton.onclick=()=>{
+  if((currentPage+1)*PAGE_SIZE<allCatches.length){
     currentPage++;
     renderPage();
   }
 };
 
-async function loadHistory() {
-
-  if (!competitionId) {
-    historyArea.textContent =
-      "Compétition introuvable.";
+async function loadHistory(){
+  if(!competitionId){
+    historyArea.textContent="Compétition introuvable.";
     return;
   }
 
-  const {
-    data: { session },
-    error: sessionError
-  } = await client.auth.getSession();
+  const {data:{session},error:sessionError}=await client.auth.getSession();
 
-  if (sessionError || !session) {
-    window.location.href = "connexion.html";
+  if(sessionError||!session){
+    location.href="connexion.html";
     return;
   }
 
-  const {
-    data: membership,
-    error: membershipError
-  } = await client
+  const {data:membership,error:membershipError}=await client
     .from("memberships")
     .select("role")
-    .eq("competition_id", competitionId)
-    .eq("user_id", session.user.id)
+    .eq("competition_id",competitionId)
+    .eq("user_id",session.user.id)
     .maybeSingle();
 
-  if (membershipError || !membership) {
-    historyArea.textContent =
-      "Accès non autorisé à cette compétition.";
+  if(membershipError||!membership){
+    historyArea.textContent="Accès non autorisé à cette compétition.";
     return;
   }
 
-  isOrganizer = membership.role === "organizer";
+  isOrganizer=membership.role==="organizer";
 
-  const { data: catches, error } = await client.rpc(
+  const {data:catches,error}=await client.rpc(
     "get_competition_validated_catches_with_photos_secure",
-    {
-      p_competition_id: competitionId
-    }
+    {p_competition_id:competitionId}
   );
 
-  if (error) {
-    historyArea.textContent =
-      "Impossible de charger les prises : " +
-      error.message;
+  if(error){
+    historyArea.textContent="Impossible de charger les prises : "+error.message;
     return;
   }
 
-  allCatches = catches || [];
+  allCatches=catches||[];
 
-  if (allCatches.length === 0) {
-    historyArea.textContent =
-      "Aucune prise validée pour le moment.";
+  if(allCatches.length===0){
+    historyArea.textContent="Aucune prise validée pour le moment.";
     return;
   }
 
-  if (isOrganizer) {
+  if(isOrganizer){
+    const userIds=[...new Set(allCatches.map(c=>c.user_id))];
 
-    const userIds = [
-      ...new Set(allCatches.map(c => c.user_id))
-    ];
+    const {data:profiles,error:profilesError}=await client
+      .from("profiles")
+      .select("user_id,display_name")
+      .in("user_id",userIds);
 
-    const { data: profiles, error: profilesError } =
-      await client
-        .from("profiles")
-        .select("user_id,display_name")
-        .in("user_id", userIds);
-
-    if (profilesError) {
-      historyArea.textContent =
-        "Impossible de charger les participants : " +
-        profilesError.message;
+    if(profilesError){
+      historyArea.textContent="Impossible de charger les participants : "+profilesError.message;
       return;
     }
 
-    (profiles || []).forEach(profile => {
-      profileNames[profile.user_id] =
-        profile.display_name || "Participant";
+    (profiles||[]).forEach(profile=>{
+      profileNames[profile.user_id]=profile.display_name||"Participant";
     });
   }
 
@@ -456,6 +333,5 @@ async function loadHistory() {
 
 loadHistory();
 </script>
-
 </body>
 </html>
