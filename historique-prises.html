@@ -2,144 +2,124 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07182B">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07182B">
+<title>Galerie des prises - OPEN STREET CARNASSIER MELUN</title>
 
-  <title>Historique des prises - OPEN STREET CARNASSIER MELUN</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
 
-  <style>
-    * { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px 14px;
+  min-height: 100vh;
+  background: linear-gradient(145deg,#07182B,#123B63);
+  color: white;
+  font-family: Roboto,sans-serif;
+}
 
-    body {
-      margin: 0;
-      padding: 20px 14px;
-      min-height: 100vh;
-      background: linear-gradient(145deg, #07182B, #123B63);
-      color: white;
-      font-family: 'Roboto', sans-serif;
-    }
+main {
+  max-width: 700px;
+  margin: 20px auto;
+  padding: 22px;
+  background: rgba(18,59,99,.95);
+  border-radius: 20px;
+}
 
-    main {
-      max-width: 650px;
-      margin: 20px auto;
-      padding: 22px;
-      background: rgba(18, 59, 99, 0.95);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.3);
-    }
+h1 {
+  font-family: Orbitron,sans-serif;
+  font-size: 21px;
+  text-align: center;
+}
 
-    h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 22px;
-      text-align: center;
-    }
+.subtitle,.message {
+  text-align: center;
+  color: #C5D8E8;
+  line-height: 1.5;
+}
 
-    h2 {
-      font-size: 19px;
-      margin-top: 22px;
-    }
+.catch,.participant-group {
+  background: #07182B;
+  border: 1px solid #285577;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
 
-    .subtitle {
-      text-align: center;
-      color: #C5D8E8;
-    }
+.participant-name {
+  color: #8EDCFA;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
 
-    .catch {
-      background: #07182B;
-      border: 1px solid #285577;
-      padding: 15px;
-      border-radius: 12px;
-      margin: 12px 0;
-    }
+.catch-photo {
+  width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+  background: #102A40;
+  border-radius: 9px;
+  margin-bottom: 10px;
+}
 
-    .catch strong {
-      color: #8EDCFA;
-      font-size: 17px;
-    }
+.catch-details {
+  line-height: 1.7;
+}
 
-    .catch p {
-      margin-bottom: 0;
-      line-height: 1.6;
-    }
+.catch-details strong { color: #8EDCFA; }
 
-    .participant-group {
-      background: #07182B;
-      border: 1px solid #285577;
-      padding: 15px;
-      border-radius: 12px;
-      margin: 16px 0;
-    }
+.pagination {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
 
-    .participant-name {
-      color: #8EDCFA;
-      font-size: 19px;
-      font-weight: bold;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #285577;
-    }
+button,a {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #28A9D8;
+  color: #07182B;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .catch-row {
-      padding: 9px 0;
-      line-height: 1.5;
-      border-bottom: 1px solid rgba(255,255,255,0.10);
-    }
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
 
-    .catch-row:last-child {
-      border-bottom: none;
-    }
-
-    .message {
-      text-align: center;
-      color: #FFD28A;
-      line-height: 1.5;
-    }
-
-    a, button {
-      display: block;
-      width: 100%;
-      padding: 15px;
-      margin-top: 14px;
-      border: 0;
-      border-radius: 10px;
-      background: #28A9D8;
-      color: #07182B;
-      text-align: center;
-      text-decoration: none;
-      font-size: 16px;
-      font-weight: bold;
-      font-family: 'Roboto', sans-serif;
-      cursor: pointer;
-    }
-
-    .secondary {
-      background: #315B7B;
-      color: white;
-    }
-  </style>
+.secondary {
+  background: #315B7B;
+  color: white;
+  margin-top: 18px;
+}
+</style>
 </head>
 
 <body>
 <main>
+<h1>🎣 GALERIE DES PRISES</h1>
+<p class="subtitle">OPEN STREET CARNASSIER MELUN - 77</p>
 
-  <h1>🎣 HISTORIQUE DES PRISES</h1>
+<div id="history">
+<p class="message">Chargement des prises...</p>
+</div>
 
-  <p class="subtitle">
-    OPEN STREET CARNASSIER MELUN - 77
-  </p>
+<div id="pagination" class="pagination" hidden>
+<button id="previous">← Précédent</button>
+<button id="next">Suivant →</button>
+</div>
 
-  <div id="history">
-    <p class="message">Chargement de l'historique...</p>
-  </div>
-
-  <a class="secondary" href="mon-espace.html">
-    ← Retour à mon espace
-  </a>
-
+<a class="secondary" href="mon-espace.html">← Retour à mon espace</a>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -148,160 +128,203 @@
 const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
 const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
-const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
+const client = supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true
   }
 });
 
 const historyArea = document.getElementById("history");
+const pagination = document.getElementById("pagination");
+const previousButton = document.getElementById("previous");
+const nextButton = document.getElementById("next");
+
+const PAGE_SIZE = 20;
+let allCatches = [];
+let currentPage = 0;
+let isOrganizer = false;
+let profileNames = {};
+
+function addText(parent,tag,text,className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.appendChild(element);
+  return element;
+}
+
+async function displayPhoto(item,container) {
+  if (!item.photo_path) {
+    addText(container,"p","Aucune photo disponible.","message");
+    return;
+  }
+
+  const {data,error} = await client.storage
+    .from("catch-photos")
+    .createSignedUrl(item.photo_path,3600);
+
+  if (error || !data?.signedUrl) {
+    addText(container,"p","Photo momentanément indisponible.","message");
+    return;
+  }
+
+  const img = document.createElement("img");
+  img.className = "catch-photo";
+  img.alt = "Photo de la prise";
+  img.loading = "lazy";
+  img.src = data.signedUrl;
+  container.prepend(img);
+}
+
+function createCatchCard(item,index) {
+  const card = document.createElement("div");
+  card.className = "catch";
+
+  addText(card,"strong","Prise n°"+(index+1));
+
+  const details = document.createElement("div");
+  details.className = "catch-details";
+
+  addText(details,"div","Espèce : "+item.species);
+  addText(details,"div","Taille : "+item.length_cm+" cm");
+  addText(details,"div","Points : "+item.points);
+
+  card.appendChild(details);
+  displayPhoto(item,card);
+
+  return card;
+}
+
+function renderPage() {
+  historyArea.innerHTML = "";
+
+  const start = currentPage * PAGE_SIZE;
+  const pageItems = allCatches.slice(start,start+PAGE_SIZE);
+
+  addText(
+    historyArea,
+    "p",
+    allCatches.length+" prise(s) validée(s) — Page "+
+    (currentPage+1)+" / "+Math.ceil(allCatches.length/PAGE_SIZE),
+    "message"
+  );
+
+  if (isOrganizer) {
+    const groups = {};
+
+    pageItems.forEach(item => {
+      if (!groups[item.user_id]) {
+        groups[item.user_id] = [];
+      }
+      groups[item.user_id].push(item);
+    });
+
+    Object.keys(groups).forEach(userId => {
+      const group = document.createElement("div");
+      group.className = "participant-group";
+
+      addText(
+        group,
+        "div",
+        profileNames[userId] || "Participant",
+        "participant-name"
+      );
+
+      groups[userId].forEach((item,index) => {
+        group.appendChild(createCatchCard(item,index+1+start));
+      });
+
+      historyArea.appendChild(group);
+    });
+  } else {
+    pageItems.forEach((item,index) => {
+      historyArea.appendChild(createCatchCard(item,index+1+start));
+    });
+  }
+
+  pagination.hidden = allCatches.length <= PAGE_SIZE;
+  previousButton.disabled = currentPage === 0;
+  nextButton.disabled = start+PAGE_SIZE >= allCatches.length;
+}
+
+previousButton.onclick = () => {
+  if (currentPage > 0) {
+    currentPage--;
+    renderPage();
+  }
+};
+
+nextButton.onclick = () => {
+  if ((currentPage+1)*PAGE_SIZE < allCatches.length) {
+    currentPage++;
+    renderPage();
+  }
+};
 
 async function loadHistory() {
-  const params = new URLSearchParams(window.location.search);
-  const competitionId = params.get("competition_id");
+  const competitionId =
+    new URLSearchParams(location.search).get("competition_id");
 
   if (!competitionId) {
     historyArea.textContent = "Compétition introuvable.";
     return;
   }
 
-  const { data: { session }, error: sessionError } =
-    await client.auth.getSession();
+  const {data:{session}} = await client.auth.getSession();
 
-  if (sessionError || !session) {
-    window.location.href = "connexion.html";
+  if (!session) {
+    location.href = "connexion.html";
     return;
   }
 
-  const { data: membership, error: membershipError } =
-    await client
-      .from("memberships")
-      .select("role")
-      .eq("competition_id", competitionId)
-      .eq("user_id", session.user.id)
-      .maybeSingle();
+  const {data:membership,error:membershipError} = await client
+    .from("memberships")
+    .select("role")
+    .eq("competition_id",competitionId)
+    .eq("user_id",session.user.id)
+    .maybeSingle();
 
   if (membershipError || !membership) {
-    historyArea.textContent = "Accès non autorisé à cette compétition.";
+    historyArea.textContent = "Accès non autorisé.";
     return;
   }
 
-  const isOrganizer = membership.role === "organizer";
+  isOrganizer = membership.role === "organizer";
 
-  const { data: catches, error: catchesError } =
-    await client.rpc("get_competition_validated_catches_secure", {
-      p_competition_id: competitionId
-    });
+  const {data:catches,error} = await client.rpc(
+    "get_competition_validated_catches_with_photos_secure",
+    {p_competition_id:competitionId}
+  );
 
-  if (catchesError) {
-    historyArea.textContent =
-      "Impossible de charger l'historique : " + catchesError.message;
+  if (error) {
+    historyArea.textContent = "Erreur : "+error.message;
     return;
   }
 
-  if (!catches || catches.length === 0) {
-    historyArea.innerHTML =
-      '<p class="message">Aucune prise validée pour le moment.</p>';
+  allCatches = catches || [];
+
+  if (allCatches.length === 0) {
+    historyArea.textContent = "Aucune prise validée pour le moment.";
     return;
   }
-
-  let profileNames = {};
 
   if (isOrganizer) {
-    const userIds = [...new Set(catches.map(c => c.user_id))];
+    const userIds = [...new Set(allCatches.map(c => c.user_id))];
 
-    const { data: profiles, error: profilesError } =
-      await client
-        .from("profiles")
-        .select("user_id, display_name")
-        .in("user_id", userIds);
+    const {data:profiles} = await client
+      .from("profiles")
+      .select("user_id,display_name")
+      .in("user_id",userIds);
 
-    if (!profilesError && profiles) {
-      profiles.forEach(profile => {
-        profileNames[profile.user_id] =
-          profile.display_name || "Participant";
-      });
-    }
-  }
-
-  const title = document.createElement("h2");
-  title.textContent = isOrganizer
-    ? "Historique de tous les participants"
-    : "Mes prises validées";
-
-  historyArea.innerHTML = "";
-  historyArea.appendChild(title);
-
-  const total = document.createElement("p");
-  total.className = "message";
-  total.textContent = catches.length +
-    (catches.length > 1 ? " prise(s) validée(s)" : " prise validée");
-
-  historyArea.appendChild(total);
-
-  if (isOrganizer) {
-    // Regroupement des prises par participant
-    const groups = {};
-
-    catches.forEach(item => {
-      const userId = item.user_id;
-
-      if (!groups[userId]) {
-        groups[userId] = {
-          name: profileNames[userId] || "Participant",
-          catches: []
-        };
-      }
-
-      groups[userId].catches.push(item);
-    });
-
-    Object.values(groups)
-      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
-      .forEach(group => {
-        const card = document.createElement("div");
-        card.className = "participant-group";
-
-        const name = document.createElement("div");
-        name.className = "participant-name";
-        name.textContent = group.name;
-
-        card.appendChild(name);
-
-        group.catches.forEach(item => {
-          const details = document.createElement("div");
-          details.className = "catch-row";
-          details.textContent =
-            item.species + " — " + item.length_cm + " cm";
-
-          card.appendChild(details);
-        });
-
-        historyArea.appendChild(card);
-      });
-
-  } else {
-    // Historique personnel du participant
-    catches.forEach((item, index) => {
-      const card = document.createElement("div");
-      card.className = "catch";
-
-      const name = document.createElement("strong");
-      name.textContent = "Prise n°" + (index + 1);
-
-      const details = document.createElement("p");
-      details.textContent =
-        "Espèce : " + item.species +
-        " · Taille : " + item.length_cm + " cm" +
-        " · Points : " + item.points;
-
-      card.appendChild(name);
-      card.appendChild(details);
-      historyArea.appendChild(card);
+    (profiles || []).forEach(profile => {
+      profileNames[profile.user_id] =
+        profile.display_name || "Participant";
     });
   }
+
+  renderPage();
 }
 
 loadHistory();
