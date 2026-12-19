@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -114,9 +115,8 @@ button:disabled {
   color: #07182B;
 }
 
-.access-status {
-  font-weight: bold;
-  font-size: 17px;
+.access-card {
+  text-align: center;
 }
 
 .dashboard-grid {
@@ -190,17 +190,7 @@ button:disabled {
 
 <p id="message">Chargement des données...</p>
 
-<div class="card">
-  <h2>🔒 Accès des participants</h2>
-
-  <p id="accessStatus" class="access-status">
-    Vérification de l'accès...
-  </p>
-
-  <p id="accessDescription">
-    Gestion de l'accès à la compétition.
-  </p>
-
+<div class="card access-card">
   <button
     type="button"
     id="accessButton"
@@ -272,22 +262,12 @@ let participantsOpen = true;
 let map = null;
 
 function displayAccessStatus() {
-  const status = document.getElementById("accessStatus");
-  const description = document.getElementById("accessDescription");
   const button = document.getElementById("accessButton");
 
   if (participantsOpen) {
-    status.textContent = "🟢 Accès participants OUVERT";
-    description.textContent =
-      "Les participants peuvent accéder à leur espace et déclarer leurs prises.";
-
     button.textContent = "🔒 Fermer l'accès participants";
     button.className = "close-access";
   } else {
-    status.textContent = "🔴 Accès participants FERMÉ";
-    description.textContent =
-      "Les participants ne peuvent plus accéder aux fonctionnalités de la compétition.";
-
     button.textContent = "🔓 Rouvrir l'accès participants";
     button.className = "open-access";
   }
