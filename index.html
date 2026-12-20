@@ -34,7 +34,7 @@
     main {
       width: 100%;
       max-width: 460px;
-      padding: 28px 22px 24px;
+      padding: 18px 0 24px;
       text-align: center;
       background: rgba(5, 23, 40, 0.92);
       border: 1px solid rgba(75, 135, 180, 0.3);
@@ -56,7 +56,7 @@
 
     .brand {
       display: inline-block;
-      margin-bottom: 20px;
+      margin-bottom: 3px;
       padding: 8px 14px;
       border: 1px solid rgba(60, 139, 195, 0.5);
       border-radius: 30px;
@@ -68,24 +68,17 @@
 
     .logo {
       display: block;
-      width: 230px;
-      height: 230px;
+      width: 100%;
+      height: auto;
       max-width: 100%;
       object-fit: contain;
-      margin: 0 auto 15px;
-      border-radius: 18px;
-    }
-
-    .association-logo {
-      display: block;
-      width: 95px;
-      height: 95px;
-      object-fit: contain;
-      margin: 0 auto 20px;
+      margin: 0 auto 0;
+      border-radius: 0;
     }
 
     h1 {
-      margin: 10px 0 15px;
+      margin: 0;
+      padding: 0 12px;
       font-family: 'Orbitron', sans-serif;
       font-size: clamp(20px, 5vw, 27px);
       line-height: 1.4;
@@ -99,6 +92,7 @@
 
     .subtitle {
       margin: 0 auto 25px;
+      padding: 0 16px;
       max-width: 340px;
       color: #C4D5E3;
       font-size: 15px;
@@ -117,10 +111,10 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      width: 100%;
+      width: calc(100% - 44px);
       min-height: 54px;
       padding: 15px;
-      margin-top: 14px;
+      margin: 14px auto 0;
       border: 1px solid #318AC4;
       border-radius: 14px;
       background: linear-gradient(135deg, #238ACB, #12639F);
@@ -153,7 +147,7 @@
     }
 
     #joinSection {
-      margin-top: 24px;
+      margin: 24px 16px 0;
       padding: 20px 16px;
       border: 1px solid rgba(60, 139, 195, 0.4);
       border-radius: 17px;
@@ -201,7 +195,7 @@
 
     footer {
       margin-top: 30px;
-      padding-top: 20px;
+      padding: 20px 12px 0;
       border-top: 1px solid rgba(115, 160, 185, 0.2);
       color: #A9BED0;
       font-size: 12px;
@@ -218,12 +212,7 @@
 
     @media (max-width: 380px) {
       main {
-        padding: 23px 16px;
-      }
-
-      .logo {
-        width: 195px;
-        height: 195px;
+        padding-top: 18px;
       }
 
       h1 {
@@ -239,13 +228,9 @@
     <div class="brand">APPLICATION OFFICIELLE</div>
 
     <img
-  src="APPLICATION%20OFFICIELLE%20OSCM_20261220_143920_0000.png"
-  alt="Logo officiel OPEN STREET CARNASSIER MELUN"
-  style="width: 250px; height: 250px; object-fit: contain; display: block; margin: 0 auto 15px;"
->
-      class="association-logo"
-      src="LOGO%20MISE%20A%20JOUR.png"
-      alt="Logo APPMA Les Anguilles Melunaises"
+      class="logo"
+      src="APPLICATION%20OFFICIELLE%20OSCM_20261220_143920_0000.png"
+      alt="Logo officiel OPEN STREET CARNASSIER MELUN"
     >
 
     <h1>
