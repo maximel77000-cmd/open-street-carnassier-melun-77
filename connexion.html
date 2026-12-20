@@ -5,7 +5,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07182B">
+  <meta name="theme-color" content="#061525">
   <title>Connexion - OPEN STREET CARNASSIER MELUN</title>
 
   <style>
@@ -17,8 +17,8 @@
       margin: 0;
       padding: 24px;
       min-height: 100vh;
-      background: linear-gradient(145deg, #07182B, #123B63);
-      color: white;
+      background: linear-gradient(145deg, #061525, #0B2945);
+      color: #FFFFFF;
       font-family: 'Roboto', sans-serif;
       display: flex;
       align-items: center;
@@ -30,10 +30,10 @@
       max-width: 420px;
       padding: 30px 24px;
       text-align: center;
-      background: rgba(18, 59, 99, 0.92);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(11, 41, 69, 0.96);
+      border: 1px solid rgba(169, 190, 208, 0.18);
       border-radius: 22px;
-      box-shadow: 0 15px 45px rgba(0,0,0,0.35);
+      box-shadow: 0 15px 45px rgba(0,0,0,0.4);
     }
 
     .logo {
@@ -44,15 +44,17 @@
     }
 
     h1 {
-  margin: 8px 0;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 30px;
-  line-height: 1.25;
-  letter-spacing: 1px;
+      margin: 8px 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 30px;
+      line-height: 1.25;
+      letter-spacing: 1px;
+      color: #FFFFFF;
     }
+
     h2 {
       margin: 18px 0;
-      color: #28A9D8;
+      color: #64B9ED;
       font-size: 21px;
     }
 
@@ -65,25 +67,25 @@
     }
 
     input {
-      border: 1px solid #47718F;
-      background: #07182B;
-      color: white;
+      border: 1px solid #315875;
+      background: #061525;
+      color: #FFFFFF;
       outline: none;
     }
 
     input:focus {
-      border-color: #28A9D8;
-      box-shadow: 0 0 0 2px rgba(40,169,216,0.2);
+      border-color: #1677B8;
+      box-shadow: 0 0 0 2px rgba(22,119,184,0.25);
     }
 
     input::placeholder {
-      color: #A9BDCE;
+      color: #A9BED0;
     }
 
     button {
-      border: 0;
-      background: #28A9D8;
-      color: #07182B;
+      border: 1px solid #238ACB;
+      background: linear-gradient(135deg, #238ACB, #12639F);
+      color: #FFFFFF;
       font-weight: bold;
       cursor: pointer;
       transition: 0.2s;
@@ -94,7 +96,7 @@
     }
 
     a {
-      color: #8EDCFA;
+      color: #64B9ED;
       text-decoration: none;
     }
 
@@ -103,7 +105,7 @@
     }
 
     #message {
-      color: #FFD28A;
+      color: #A9D9F5;
       font-size: 14px;
       overflow-wrap: anywhere;
     }
@@ -112,22 +114,32 @@
       margin-top: 24px;
       font-size: 14px;
     }
+
     .password-container {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.password-container input {
-  flex: 1;
-  min-width: 0;
-}
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .password-container input {
+      flex: 1;
+      min-width: 0;
+    }
+
     .password-container button {
-  width: auto;
-  padding: 8px;
-  margin-top: 14px;
-  flex-shrink: 0;
-  color: white;
-  font-size: 20px;
+      width: auto;
+      padding: 8px;
+      margin-top: 14px;
+      flex-shrink: 0;
+      color: #FFFFFF;
+      font-size: 20px;
+    }
+
+    small {
+      display: block;
+      margin-top: 8px;
+      color: #A9BED0;
+      text-align: left;
     }
   </style>
 </head>
@@ -140,9 +152,11 @@
     src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png"
     alt="Logo OPEN STREET CARNASSIER MELUN"
   >
-<div style="margin-top: -35px;">
-  <h1>OPEN STREET<br>CARNASSIER MELUN</h1>
-</div>
+
+  <div style="margin-top: -35px;">
+    <h1>OPEN STREET<br>CARNASSIER MELUN</h1>
+  </div>
+
   <h2>Connexion</h2>
 
   <form id="loginForm">
@@ -150,19 +164,20 @@
       placeholder="Adresse e-mail" required>
 
     <div class="password-container">
-    
-  <input id="password" type="password"
-    placeholder="Mot de passe" required>
-  <button type="button" id="togglePassword"
-    aria-label="Afficher le mot de passe"
-    style="background:none;border:none;cursor:pointer;">
-    👁️
-  </button>
-</div>
-<small>8 caractères minimum.</small>
+      <input id="password" type="password"
+        placeholder="Mot de passe" required>
+
+      <button type="button" id="togglePassword"
+        aria-label="Afficher le mot de passe"
+        style="background:none;border:none;cursor:pointer;">
+        👁️
+      </button>
+    </div>
+
+    <small>8 caractères minimum.</small>
 
     <button type="submit">Se connecter</button>
-    </form>
+  </form>
 
   <button type="button" id="createAccount">
     Créer mon compte
@@ -179,11 +194,13 @@
   <p class="footer">
     <a href="index.html">Retour à l'accueil</a>
   </p>
-<img
-  src="LOGO%20MISE%20A%20JOUR.png"
-  alt="Logo APPMA Les Anguilles Melunaises"
-  style="width: 65px; height: 65px; object-fit: contain; margin: 30px auto 10px; display: block;"
->
+
+  <img
+    src="LOGO%20MISE%20A%20JOUR.png"
+    alt="Logo APPMA Les Anguilles Melunaises"
+    style="width: 65px; height: 65px; object-fit: contain; margin: 30px auto 10px; display: block;"
+  >
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -193,12 +210,12 @@
   const SUPABASE_KEY = "sb_publishable_s_I03J1nGn5xXMgSw-xpEg_jdx_J4nz";
 
   const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
-  }
-});
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
 
   console.log("URL Supabase :", SUPABASE_URL);
 
@@ -223,39 +240,40 @@
   });
 
   document.getElementById("togglePassword").addEventListener("click", function() {
-  const passwordInput = document.getElementById("password");
+    const passwordInput = document.getElementById("password");
 
-  if (passwordInput.type === "password") {
-    passwordInput.type = "text";
-    this.textContent = "🙈";
-  } else {
-    passwordInput.type = "password";
-    this.textContent = "👁️";
-  }
-});
-document.getElementById("loginForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
-  message.textContent = "Connexion en cours...";
-
-  const { data, error } = await client.auth.signInWithPassword({
-    email: email,
-    password: password
+    if (passwordInput.type === "password") {
+      passwordInput.type = "text";
+      this.textContent = "🙈";
+    } else {
+      passwordInput.type = "password";
+      this.textContent = "👁️";
+    }
   });
 
-  if (error) {
-    message.textContent = "Erreur : " + error.message;
-    return;
-  }
+  document.getElementById("loginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-  message.textContent = "Connexion réussie !";
-  window.location.href = "index.html";
-});
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+    message.textContent = "Connexion en cours...";
 
-    document.getElementById("createAccount").addEventListener("click", async function() {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      message.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    message.textContent = "Connexion réussie !";
+    window.location.href = "index.html";
+  });
+
+  document.getElementById("createAccount").addEventListener("click", async function() {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
     const message = document.getElementById("message");
@@ -273,9 +291,9 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
     message.textContent = "Création du compte en cours...";
 
     const { data, error } = await client.auth.signUp({
-  email: email,
-  password: password
-});
+      email: email,
+      password: password
+    });
 
     if (error) {
       message.textContent = "Erreur : " + error.message;
