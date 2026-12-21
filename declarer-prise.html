@@ -72,12 +72,10 @@ button:disabled{opacity:.55}
 <button type="button" id="savePhotoButton" class="save-button" hidden>📥 Enregistrer la photo sur mon téléphone</button>
 <p id="savePhotoInfo" hidden>Tu peux enregistrer la photo sur ton téléphone. Selon ton appareil, elle sera partagée ou téléchargée.</p>
 <p id="message" role="status" aria-live="polite"></p>
-  <button
-  type="button"
-  class="secondary"
-  onclick="window.location.href='mon-espace.html'">
-  ← Retour à mon espace
-  </button>
+
+<button type="button" class="secondary" onclick="window.location.href='mon-espace.html'">
+← Retour à mon espace
+</button>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -325,7 +323,7 @@ $("catchForm").addEventListener("submit",async event=>{
   const species=$("species").value;
   const length=Number($("length").value);
   const file=capturedPhoto;
-  const points=updatePoints();
+  updatePoints();
 
   if(!competitionId){
     showMessage("Erreur : identifiant de compétition manquant.");
@@ -364,6 +362,7 @@ $("catchForm").addEventListener("submit",async event=>{
   lastPhotoToSave=null;
 
   let uploadedPath=null;
+  let currentStage="récupération de la session";
 
   try{
     const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
@@ -372,7 +371,9 @@ $("catchForm").addEventListener("submit",async event=>{
     const session=sessionData.session;
     if(!session) throw new Error("Tu dois être connecté pour déclarer une prise.");
 
+    currentStage="préparation de la photo";
     showMessage("Préparation de la photo...");
+
     const compressedPhoto=await compressPhoto(file);
 
     if(compressedPhoto.size>5*1024*1024){
@@ -381,7 +382,9 @@ $("catchForm").addEventListener("submit",async event=>{
 
     const photoPath=session.user.id+"/"+competitionId+"/"+Date.now()+".jpg";
 
+    currentStage="envoi de la photo vers Storage";
     showMessage("Envoi de la photo vers le serveur...");
+
     const {error:uploadError}=await supabaseClient.storage
       .from("catch-photos")
       .upload(photoPath,compressedPhoto,{
@@ -392,7 +395,9 @@ $("catchForm").addEventListener("submit",async event=>{
     if(uploadError) throw uploadError;
     uploadedPath=photoPath;
 
+    currentStage="insertion de la prise dans catches";
     showMessage("Enregistrement de ta prise...");
+
     const {error:insertError}=await supabaseClient
       .from("catches")
       .insert({
@@ -451,7 +456,15 @@ $("catchForm").addEventListener("submit",async event=>{
       if(cleanupError) console.error("Erreur nettoyage :",cleanupError);
     }
 
-    showMessage("Erreur pendant "+(uploadedPath ? "l'enregistrement de la prise" : "l'envoi de la photo")+" : "+(error.message || "Erreur inconnue"));
+    const details=[
+      error.message || "Erreur inconnue",
+      error.code ? "Code : "+error.code : "",
+      error.details ? "Détails : "+error.details : "",
+      error.hint ? "Conseil : "+error.hint : ""
+    ].filter(Boolean).join(" | ");
+
+    showMessage("Échec à l'étape : "+currentStage+". "+details);
+
   }finally{
     submitButton.disabled=false;
     submitButton.textContent="Préparer ma prise";
