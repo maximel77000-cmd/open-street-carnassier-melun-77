@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#07182B">
 <title>Déclarer une prise - OPEN STREET CARNASSIER MELUN - 77</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px 14px;background:#07182B;color:white;font-family:Roboto,sans-serif}
@@ -28,12 +29,16 @@ button:disabled{opacity:.55}
 .help{font-size:13px;color:#c6d9e8;line-height:1.5}
 </style>
 </head>
+
 <body>
 <main>
+
 <img class="logo" src="1795440118663%20%5BR%C3%A9cup%C3%A9r%C3%A9%5D.png" alt="Logo de la compétition">
+
 <h1>OPEN STREET<span>CARNASSIER MELUN - 77</span></h1>
 
 <form id="catchForm">
+
 <label for="species">Espèce du poisson</label>
 <select id="species" required>
 <option value="">Choisir une espèce</option>
@@ -50,13 +55,16 @@ button:disabled{opacity:.55}
 <div id="pointsPreview">Points estimés : 0</div>
 
 <label>Photo de la prise</label>
+
 <div id="cameraArea">
 <video id="cameraVideo" autoplay playsinline muted hidden></video>
 <canvas id="cameraCanvas" hidden></canvas>
 <img id="photoPreview" alt="Aperçu de la photo" hidden>
+
 <button type="button" id="startCameraButton">📷 Ouvrir la caméra</button>
 <button type="button" id="captureButton" hidden>📸 Prendre la photo</button>
 <button type="button" id="retakeButton" class="secondary" hidden>↻ Reprendre la photo</button>
+
 <p id="cameraStatus">Appuie sur « Ouvrir la caméra » pour photographier ton poisson.</p>
 </div>
 
@@ -67,18 +75,27 @@ button:disabled{opacity:.55}
 <p id="gpsStatus">Position GPS non récupérée.</p>
 
 <button type="submit" id="submitButton">Préparer ma prise</button>
+
 </form>
 
-<button type="button" id="savePhotoButton" class="save-button" hidden>📥 Enregistrer la photo sur mon téléphone</button>
-<p id="savePhotoInfo" hidden>Tu peux enregistrer la photo sur ton téléphone. Selon ton appareil, elle sera partagée ou téléchargée.</p>
+<button type="button" id="savePhotoButton" class="save-button" hidden>
+📥 Enregistrer la photo sur mon téléphone
+</button>
+
+<p id="savePhotoInfo" hidden>
+La photo sera téléchargée au format JPG dans les téléchargements de ton téléphone.
+</p>
+
 <p id="message" role="status" aria-live="polite"></p>
 
 <button type="button" class="secondary" onclick="window.location.href='mon-espace.html'">
 ← Retour à mon espace
 </button>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 "use strict";
 
@@ -186,6 +203,7 @@ captureButton.addEventListener("click",()=>{
 
   cameraCanvas.width=cameraVideo.videoWidth;
   cameraCanvas.height=cameraVideo.videoHeight;
+
   const context=cameraCanvas.getContext("2d");
   context.drawImage(cameraVideo,0,0,cameraCanvas.width,cameraCanvas.height);
 
@@ -208,14 +226,17 @@ captureButton.addEventListener("click",()=>{
 
     $("cameraStatus").textContent="Photo prise ! Tu peux la vérifier ou la reprendre.";
     stopCamera();
+
   },"image/jpeg",0.92);
 });
 
 retakeButton.addEventListener("click",()=>{
   capturedPhoto=null;
   photoPreview.hidden=true;
+
   if(previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl=null;
+
   startCamera();
 });
 
@@ -235,9 +256,11 @@ $("gpsButton").addEventListener("click",()=>{
     latitude=position.coords.latitude;
     longitude=position.coords.longitude;
     $("gpsStatus").textContent="Position GPS récupérée avec succès.";
+
   },error=>{
     console.error("Erreur GPS :",error);
     $("gpsStatus").textContent="Position impossible à récupérer. Vérifie le GPS et son autorisation.";
+
   },{
     enableHighAccuracy:true,
     timeout:20000,
@@ -266,6 +289,7 @@ function compressPhoto(file){
         const canvas=document.createElement("canvas");
         canvas.width=width;
         canvas.height=height;
+
         canvas.getContext("2d").drawImage(image,0,0,width,height);
 
         canvas.toBlob(blob=>{
@@ -283,38 +307,39 @@ function compressPhoto(file){
   });
 }
 
-savePhotoButton.addEventListener("click",async()=>{
+/* TÉLÉCHARGEMENT DIRECT DE LA PHOTO */
+
+savePhotoButton.addEventListener("click",()=>{
   if(!lastPhotoToSave){
     showMessage("Aucune photo à enregistrer.");
     return;
   }
 
   try{
-    if(navigator.share && navigator.canShare && navigator.canShare({files:[lastPhotoToSave]})){
-      await navigator.share({
-        files:[lastPhotoToSave],
-        title:"Photo de ma prise",
-        text:"OPEN STREET CARNASSIER MELUN - 77"
-      });
-      showMessage("Partage de la photo effectué.");
-    }else{
-      const url=URL.createObjectURL(lastPhotoToSave);
-      const link=document.createElement("a");
-      link.href=url;
-      link.download=lastPhotoToSave.name;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-      showMessage("Téléchargement lancé. Vérifie le dossier Téléchargements.");
-    }
+    const downloadUrl=URL.createObjectURL(lastPhotoToSave);
+
+    const link=document.createElement("a");
+    link.href=downloadUrl;
+    link.download="photo-prise-"+Date.now()+".jpg";
+    link.style.display="none";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(downloadUrl);
+    },60000);
+
+    showMessage("📥 Téléchargement lancé. Retrouve ta photo dans le dossier Téléchargements.");
+
   }catch(error){
-    if(error.name!=="AbortError"){
-      console.error(error);
-      showMessage("Impossible d'enregistrer la photo. Réessaie.");
-    }
+    console.error("Erreur téléchargement :",error);
+    showMessage("Impossible de télécharger la photo. Réessaie.");
   }
 });
+
+/* DÉCLARATION DE LA PRISE */
 
 $("catchForm").addEventListener("submit",async event=>{
   event.preventDefault();
@@ -323,6 +348,7 @@ $("catchForm").addEventListener("submit",async event=>{
   const species=$("species").value;
   const length=Number($("length").value);
   const file=capturedPhoto;
+
   updatePoints();
 
   if(!competitionId){
@@ -357,6 +383,7 @@ $("catchForm").addEventListener("submit",async event=>{
 
   submitButton.disabled=true;
   submitButton.textContent="Envoi en cours...";
+
   savePhotoButton.hidden=true;
   $("savePhotoInfo").hidden=true;
   lastPhotoToSave=null;
@@ -366,10 +393,14 @@ $("catchForm").addEventListener("submit",async event=>{
 
   try{
     const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+
     if(sessionError) throw sessionError;
 
     const session=sessionData.session;
-    if(!session) throw new Error("Tu dois être connecté pour déclarer une prise.");
+
+    if(!session){
+      throw new Error("Tu dois être connecté pour déclarer une prise.");
+    }
 
     currentStage="préparation de la photo";
     showMessage("Préparation de la photo...");
@@ -393,6 +424,7 @@ $("catchForm").addEventListener("submit",async event=>{
       });
 
     if(uploadError) throw uploadError;
+
     uploadedPath=photoPath;
 
     currentStage="insertion de la prise dans catches";
@@ -417,7 +449,7 @@ $("catchForm").addEventListener("submit",async event=>{
 
     lastPhotoToSave=new File(
       [compressedPhoto],
-      "ma-prise-"+Date.now()+".jpg",
+      "photo-prise-"+Date.now()+".jpg",
       {type:"image/jpeg"}
     );
 
@@ -431,6 +463,7 @@ $("catchForm").addEventListener("submit",async event=>{
 
     if(previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl=null;
+
     photoPreview.removeAttribute("src");
     photoPreview.hidden=true;
 
@@ -440,9 +473,12 @@ $("catchForm").addEventListener("submit",async event=>{
     retakeButton.hidden=true;
 
     $("cameraStatus").textContent="Appuie sur « Ouvrir la caméra » pour photographier ton poisson.";
+
     latitude=null;
     longitude=null;
+
     $("gpsStatus").textContent="Position GPS non récupérée.";
+
     updatePoints();
 
   }catch(error){
@@ -471,6 +507,8 @@ $("catchForm").addEventListener("submit",async event=>{
   }
 });
 
+/* CONNEXION SUPABASE */
+
 try{
   if(!window.supabase){
     throw new Error("Bibliothèque Supabase indisponible.");
@@ -492,6 +530,7 @@ try{
   console.error("Erreur initialisation Supabase :",error);
   showMessage("Le service de connexion n'a pas pu démarrer. Recharge la page.");
 }
+
 </script>
 </body>
 </html>
