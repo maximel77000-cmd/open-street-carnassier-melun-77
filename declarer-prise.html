@@ -451,8 +451,7 @@ $("catchForm").addEventListener("submit",async event=>{
       if(cleanupError) console.error("Erreur nettoyage :",cleanupError);
     }
 
-    showMessage("Erreur lors de la déclaration : "+(error.message || "Erreur inconnue"));
-
+    showMessage("Erreur pendant "+(uploadedPath ? "l'enregistrement de la prise" : "l'envoi de la photo")+" : "+(error.message || "Erreur inconnue"));
   }finally{
     submitButton.disabled=false;
     submitButton.textContent="Préparer ma prise";
