@@ -9,6 +9,7 @@ const FILES_TO_CACHE = [
   "./historique-prises.html",
   "./organisateur.html",
   "./classement.html",
+  "./offline-db.js",
   "./APPLICATION%20OFFICIELLE%20OSCM_20261220_143920_0000.png"
 ];
 
