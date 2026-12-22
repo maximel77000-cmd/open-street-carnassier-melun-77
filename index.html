@@ -394,5 +394,18 @@
 
     checkLogin();
   </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(function (error) {
+          console.error(
+            "Erreur d'activation du mode hors connexion :",
+            error
+          );
+        });
+    });
+  }
+  </script>
 </body>
 </html>
