@@ -24,6 +24,18 @@ button:disabled{opacity:.55}
 #cameraVideo,#photoPreview{display:block;width:100%;max-height:420px;object-fit:contain;background:black;border-radius:8px}
 [hidden]{display:none!important}
 #cameraStatus,#gpsStatus,#savePhotoInfo{font-size:13px;color:#b9d8ec;line-height:1.5;text-align:center}
+  #gpsStatus{
+  background:#0b2945;
+  border:1px solid #28A9D8;
+  border-radius:12px;
+  padding:15px;
+  margin-top:12px;
+  color:#ffffff;
+  font-size:14px;
+  line-height:1.7;
+  text-align:center;
+  box-shadow:0 0 12px #28A9D822;
+  }
 .help{font-size:13px;color:#c6d9e8;line-height:1.5}
 </style>
 </head>
@@ -203,13 +215,11 @@ async function displayPreviousGPS(){
     const dateText=savedDate.toLocaleString("fr-FR");
 
     $("gpsStatus").textContent=
-      "GPS indisponible. Dernière position mémorisée le "+
-      dateText+
-      " : "+
-      previousPosition.latitude.toFixed(6)+
-      ", "+
-      previousPosition.longitude.toFixed(6)+
-      ". Cette position n'est pas utilisée pour la prise.";
+  "📍 DERNIÈRE POSITION MÉMORISÉE\n"+
+  "📅 "+dateText+"\n"+
+  "🌍 Latitude : "+previousPosition.latitude.toFixed(6)+"\n"+
+  "🌍 Longitude : "+previousPosition.longitude.toFixed(6)+"\n"+
+  "⚠️ Cette position n'est pas utilisée pour la prise.";
   }catch(error){
     console.error("Lecture de la dernière position GPS :",error);
     $("gpsStatus").textContent="GPS indisponible. Impossible de lire la dernière position mémorisée.";
