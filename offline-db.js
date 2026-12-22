@@ -1,3 +1,4 @@
+
 "use strict";
 
 const OFFLINE_DB_NAME = "osc-melun-offline";
@@ -160,6 +161,62 @@ async function getOfflineIdentity() {
       } else {
         resolve(null);
       }
+    };
+
+    request.onerror = () => {
+      db.close();
+      reject(request.error);
+    };
+  });
+}
+
+/* DERNIÈRE POSITION GPS */
+
+async function saveOfflineGPS(position) {
+  const db = await openOfflineDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      IDENTITY_STORE,
+      "readwrite"
+    );
+
+    transaction.objectStore(IDENTITY_STORE).put({
+      key: "last-gps",
+      latitude: position.latitude,
+      longitude: position.longitude,
+      savedAt: Date.now()
+    });
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(true);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+async function getOfflineGPS() {
+  const db = await openOfflineDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      IDENTITY_STORE,
+      "readonly"
+    );
+
+    const request = transaction
+      .objectStore(IDENTITY_STORE)
+      .get("last-gps");
+
+    request.onsuccess = () => {
+      const result = request.result || null;
+      db.close();
+      resolve(result);
     };
 
     request.onerror = () => {
