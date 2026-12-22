@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -94,6 +93,7 @@ La photo sera téléchargée au format JPG dans les téléchargements de ton té
 
 </main>
 
+<script src="./offline-db.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -122,6 +122,7 @@ let previewUrl=null;
 let lastPhotoToSave=null;
 let latitude=null;
 let longitude=null;
+let syncing=false;
 
 function showMessage(text){
   message.textContent=text;
@@ -317,7 +318,6 @@ savePhotoButton.addEventListener("click",()=>{
 
   try{
     const downloadUrl=URL.createObjectURL(lastPhotoToSave);
-
     const link=document.createElement("a");
     link.href=downloadUrl;
     link.download="photo-prise-"+Date.now()+".jpg";
@@ -327,9 +327,7 @@ savePhotoButton.addEventListener("click",()=>{
     link.click();
     link.remove();
 
-    setTimeout(()=>{
-      URL.revokeObjectURL(downloadUrl);
-    },60000);
+    setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
 
     showMessage("📥 Téléchargement lancé. Retrouve ta photo dans le dossier Téléchargements.");
 
@@ -337,6 +335,201 @@ savePhotoButton.addEventListener("click",()=>{
     console.error("Erreur téléchargement :",error);
     showMessage("Impossible de télécharger la photo. Réessaie.");
   }
+});
+
+/* IDENTIFICATION HORS CONNEXION */
+
+async function rememberIdentity(){
+  if(!supabaseClient || !competitionId) return;
+
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+
+    if(data.session){
+      await saveOfflineIdentity({
+        userId:data.session.user.id,
+        competitionId:competitionId
+      });
+    }
+  }catch(error){
+    console.error("Enregistrement de l'identité locale :",error);
+  }
+}
+
+/* NETTOYAGE DU FORMULAIRE */
+
+function clearCatchForm(){
+  $("catchForm").reset();
+  capturedPhoto=null;
+
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+
+  photoPreview.removeAttribute("src");
+  photoPreview.hidden=true;
+
+  cameraVideo.hidden=true;
+  startCameraButton.hidden=false;
+  captureButton.hidden=true;
+  retakeButton.hidden=true;
+
+  $("cameraStatus").textContent="Appuie sur « Ouvrir la caméra » pour photographier ton poisson.";
+
+  latitude=null;
+  longitude=null;
+
+  $("gpsStatus").textContent="Position GPS non récupérée.";
+  updatePoints();
+}
+
+/* MISE EN ATTENTE LOCALE */
+
+async function queueCatchOffline(species,length,photo){
+  const identity=await getOfflineIdentity();
+
+  if(!identity || !identity.userId || identity.competitionId!==competitionId){
+    throw new Error("Connecte-toi au moins une fois avec Internet sur ce téléphone avant d'utiliser le mode hors connexion.");
+  }
+
+  const compressedPhoto=await compressPhoto(photo);
+
+  if(compressedPhoto.size>5*1024*1024){
+    throw new Error("La photo dépasse la limite de 5 Mo après compression.");
+  }
+
+  const localId="offline-"+Date.now()+"-"+Math.random().toString(36).slice(2,10);
+
+  await saveOfflineCatch({
+    local_id:localId,
+    user_id:identity.userId,
+    competition_id:competitionId,
+    species:species,
+    length_cm:length,
+    latitude:latitude,
+    longitude:longitude,
+    photo:compressedPhoto,
+    created_at:new Date().toISOString()
+  });
+
+  lastPhotoToSave=new File(
+    [compressedPhoto],
+    "photo-prise-"+Date.now()+".jpg",
+    {type:"image/jpeg"}
+  );
+
+  savePhotoButton.hidden=false;
+  $("savePhotoInfo").hidden=false;
+
+  clearCatchForm();
+
+  showMessage("📱 Prise enregistrée sur ce téléphone. Elle est en attente d'envoi et sera synchronisée lorsque la connexion reviendra.");
+}
+
+/* SYNCHRONISATION DES PRISES EN ATTENTE */
+
+async function syncOfflineCatches(){
+  if(syncing || !navigator.onLine || !supabaseClient) return;
+
+  syncing=true;
+
+  try{
+    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError) throw sessionError;
+
+    const session=sessionData.session;
+    if(!session) return;
+
+    await rememberIdentity();
+
+    const pending=await getOfflineCatches();
+
+    for(const item of pending){
+      if(item.user_id!==session.user.id) continue;
+
+      if(item.competition_id!==competitionId) continue;
+
+      const photoPath=item.user_id+"/"+item.competition_id+"/"+item.local_id+".jpg";
+
+      showMessage("Synchronisation d'une prise en attente...");
+
+      /* Vérifie d'abord si la prise a déjà été reçue */
+
+      const {data:existingCatch,error:checkError}=await supabaseClient
+        .from("catches")
+        .select("id")
+        .eq("photo_path",photoPath)
+        .maybeSingle();
+
+      if(checkError) throw checkError;
+
+      if(existingCatch){
+        await deleteOfflineCatch(item.local_id);
+        continue;
+      }
+
+      /* Envoi de la photo */
+
+      const {error:uploadError}=await supabaseClient.storage
+        .from("catch-photos")
+        .upload(photoPath,item.photo,{
+          contentType:"image/jpeg",
+          upsert:false
+        });
+
+      if(uploadError && !/already exists|duplicate|déjà exist/i.test(uploadError.message || "")){
+        throw uploadError;
+      }
+
+      /* Enregistrement de la prise */
+
+      const {error:insertError}=await supabaseClient
+        .from("catches")
+        .insert({
+          competition_id:item.competition_id,
+          user_id:item.user_id,
+          species:item.species,
+          length_cm:item.length_cm,
+          latitude:item.latitude,
+          longitude:item.longitude,
+          photo_path:photoPath,
+          status:"pending"
+        });
+
+      if(insertError){
+        /* En cas de réponse incertaine, vérifie si la prise est arrivée */
+
+        const {data:checkCatch,error:secondCheckError}=await supabaseClient
+          .from("catches")
+          .select("id")
+          .eq("photo_path",photoPath)
+          .maybeSingle();
+
+        if(secondCheckError) throw insertError;
+        if(!checkCatch) throw insertError;
+      }
+
+      await deleteOfflineCatch(item.local_id);
+    }
+
+    const remaining=await getOfflineCatches();
+
+    if(remaining.length===0){
+      showMessage("✅ Synchronisation terminée. Toutes les prises en attente ont été envoyées.");
+    }else{
+      showMessage("Synchronisation partielle : "+remaining.length+" prise(s) restent en attente.");
+    }
+
+  }catch(error){
+    console.error("Erreur synchronisation hors connexion :",error);
+    showMessage("Certaines prises restent en attente. L'application réessaiera lorsque la connexion sera disponible.");
+  }finally{
+    syncing=false;
+  }
+}
+
+window.addEventListener("online",()=>{
+  setTimeout(syncOfflineCatches,1500);
 });
 
 /* DÉCLARATION DE LA PRISE */
@@ -376,22 +569,23 @@ $("catchForm").addEventListener("submit",async event=>{
     return;
   }
 
-  if(!supabaseClient){
-    showMessage("Connexion au service indisponible. Recharge la page et réessaie.");
-    return;
-  }
-
   submitButton.disabled=true;
-  submitButton.textContent="Envoi en cours...";
+  submitButton.textContent="Préparation...";
 
   savePhotoButton.hidden=true;
   $("savePhotoInfo").hidden=true;
   lastPhotoToSave=null;
 
-  let uploadedPath=null;
-  let currentStage="récupération de la session";
-
   try{
+    /* Hors connexion : enregistrement sur le téléphone */
+
+    if(!navigator.onLine || !supabaseClient){
+      await queueCatchOffline(species,length,file);
+      return;
+    }
+
+    /* En ligne : déclaration normale */
+
     const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
 
     if(sessionError) throw sessionError;
@@ -402,7 +596,8 @@ $("catchForm").addEventListener("submit",async event=>{
       throw new Error("Tu dois être connecté pour déclarer une prise.");
     }
 
-    currentStage="préparation de la photo";
+    await rememberIdentity();
+
     showMessage("Préparation de la photo...");
 
     const compressedPhoto=await compressPhoto(file);
@@ -413,7 +608,6 @@ $("catchForm").addEventListener("submit",async event=>{
 
     const photoPath=session.user.id+"/"+competitionId+"/"+Date.now()+".jpg";
 
-    currentStage="envoi de la photo vers Storage";
     showMessage("Envoi de la photo vers le serveur...");
 
     const {error:uploadError}=await supabaseClient.storage
@@ -425,9 +619,6 @@ $("catchForm").addEventListener("submit",async event=>{
 
     if(uploadError) throw uploadError;
 
-    uploadedPath=photoPath;
-
-    currentStage="insertion de la prise dans catches";
     showMessage("Enregistrement de ta prise...");
 
     const {error:insertError}=await supabaseClient
@@ -443,9 +634,10 @@ $("catchForm").addEventListener("submit",async event=>{
         status:"pending"
       });
 
-    if(insertError) throw insertError;
-
-    uploadedPath=null;
+    if(insertError){
+      await supabaseClient.storage.from("catch-photos").remove([photoPath]);
+      throw insertError;
+    }
 
     lastPhotoToSave=new File(
       [compressedPhoto],
@@ -458,48 +650,12 @@ $("catchForm").addEventListener("submit",async event=>{
 
     showMessage("✅ Prise déclarée avec succès ! Elle est en attente de validation par l'organisateur.");
 
-    $("catchForm").reset();
-    capturedPhoto=null;
-
-    if(previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl=null;
-
-    photoPreview.removeAttribute("src");
-    photoPreview.hidden=true;
-
-    cameraVideo.hidden=true;
-    startCameraButton.hidden=false;
-    captureButton.hidden=true;
-    retakeButton.hidden=true;
-
-    $("cameraStatus").textContent="Appuie sur « Ouvrir la caméra » pour photographier ton poisson.";
-
-    latitude=null;
-    longitude=null;
-
-    $("gpsStatus").textContent="Position GPS non récupérée.";
-
-    updatePoints();
+    clearCatchForm();
 
   }catch(error){
     console.error("Erreur déclaration :",error);
 
-    if(uploadedPath){
-      const {error:cleanupError}=await supabaseClient.storage
-        .from("catch-photos")
-        .remove([uploadedPath]);
-
-      if(cleanupError) console.error("Erreur nettoyage :",cleanupError);
-    }
-
-    const details=[
-      error.message || "Erreur inconnue",
-      error.code ? "Code : "+error.code : "",
-      error.details ? "Détails : "+error.details : "",
-      error.hint ? "Conseil : "+error.hint : ""
-    ].filter(Boolean).join(" | ");
-
-    showMessage("Échec à l'étape : "+currentStage+". "+details);
+    showMessage("Échec de la déclaration : "+(error.message || "Erreur inconnue"));
 
   }finally{
     submitButton.disabled=false;
@@ -526,9 +682,13 @@ try{
     }
   );
 
+  rememberIdentity().then(()=>{
+    syncOfflineCatches();
+  });
+
 }catch(error){
-  console.error("Erreur initialisation Supabase :",error);
-  showMessage("Le service de connexion n'a pas pu démarrer. Recharge la page.");
+  console.error("Initialisation Supabase :",error);
+  showMessage("Mode hors connexion disponible si ce téléphone a déjà été connecté à la compétition avec Internet.");
 }
 
 </script>
