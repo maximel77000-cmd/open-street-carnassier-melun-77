@@ -1,4 +1,4 @@
-const CACHE_NAME = "osc-melun-v1";
+const CACHE_NAME = "osc-melun-v2";
 
 const FILES_TO_CACHE = [
   "./",
