@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -122,6 +123,7 @@ let previewUrl=null;
 let lastPhotoToSave=null;
 let latitude=null;
 let longitude=null;
+let gpsIsApproximate=false;
 let syncing=false;
 
 function showMessage(text){
@@ -243,30 +245,97 @@ retakeButton.addEventListener("click",()=>{
 
 window.addEventListener("pagehide",stopCamera);
 
-$("gpsButton").addEventListener("click",()=>{
+/* GPS AVEC MÉMORISATION ET RÉUTILISATION CONFIRMÉE */
+
+$("gpsButton").addEventListener("click",async()=>{
   showMessage("");
 
+  latitude=null;
+  longitude=null;
+  gpsIsApproximate=false;
+
   if(!navigator.geolocation){
-    $("gpsStatus").textContent="GPS indisponible sur cet appareil.";
+    await offerPreviousGPS();
     return;
   }
 
+  $("gpsButton").disabled=true;
   $("gpsStatus").textContent="Recherche de ta position GPS...";
 
-  navigator.geolocation.getCurrentPosition(position=>{
+  navigator.geolocation.getCurrentPosition(async position=>{
     latitude=position.coords.latitude;
     longitude=position.coords.longitude;
-    $("gpsStatus").textContent="Position GPS récupérée avec succès.";
+    gpsIsApproximate=false;
 
-  },error=>{
+    try{
+      await saveOfflineGPS({
+        latitude:latitude,
+        longitude:longitude
+      });
+
+      $("gpsStatus").textContent="✅ Position GPS actuelle récupérée et mémorisée.";
+    }catch(error){
+      console.error("Mémorisation GPS :",error);
+      $("gpsStatus").textContent="Position GPS actuelle récupérée, mais non mémorisée.";
+    }
+
+    $("gpsButton").disabled=false;
+
+  },async error=>{
     console.error("Erreur GPS :",error);
-    $("gpsStatus").textContent="Position impossible à récupérer. Vérifie le GPS et son autorisation.";
+
+    $("gpsStatus").textContent="GPS indisponible. Recherche de la dernière position enregistrée...";
+
+    await offerPreviousGPS();
+    $("gpsButton").disabled=false;
 
   },{
     enableHighAccuracy:true,
     timeout:20000,
     maximumAge:0
   });
+});
+
+async function offerPreviousGPS(){
+  try{
+    const previousPosition=await getOfflineGPS();
+
+    if(!previousPosition ||
+       typeof previousPosition.latitude!=="number" ||
+       typeof previousPosition.longitude!=="number"){
+      $("gpsStatus").textContent="Aucune ancienne position GPS enregistrée. Réessaie lorsque le GPS sera disponible.";
+      return;
+    }
+
+    const savedDate=new Date(previousPosition.savedAt);
+    const dateText=savedDate.toLocaleString("fr-FR");
+
+    const accepted=confirm(
+      "Le GPS ne fonctionne pas actuellement.\n\n"+
+      "Dernière position enregistrée le : "+dateText+"\n\n"+
+      "ATTENTION : cette position peut être ancienne et ne correspond pas au lieu de ta prise.\n\n"+
+      "Veux-tu réutiliser cette position approximative ?"
+    );
+
+    if(accepted){
+      latitude=previousPosition.latitude;
+      longitude=previousPosition.longitude;
+      gpsIsApproximate=true;
+
+      $("gpsStatus").textContent=
+        "⚠️ Ancienne position GPS utilisée (approximative). Enregistrée le "+dateText+".";
+    }else{
+      latitude=null;
+      longitude=null;
+      gpsIsApproximate=false;
+
+      $("gpsStatus").textContent="Ancienne position refusée. Aucune position GPS sélectionnée.";
+    }
+
+  }catch(error){
+    console.error("Lecture de la dernière position GPS :",error);
+    $("gpsStatus").textContent="Impossible de lire la dernière position GPS enregistrée.";
+  }
 });
 
 function compressPhoto(file){
@@ -378,6 +447,7 @@ function clearCatchForm(){
 
   latitude=null;
   longitude=null;
+  gpsIsApproximate=false;
 
   $("gpsStatus").textContent="Position GPS non récupérée.";
   updatePoints();
@@ -446,14 +516,11 @@ async function syncOfflineCatches(){
 
     for(const item of pending){
       if(item.user_id!==session.user.id) continue;
-
       if(item.competition_id!==competitionId) continue;
 
       const photoPath=item.user_id+"/"+item.competition_id+"/"+item.local_id+".jpg";
 
       showMessage("Synchronisation d'une prise en attente...");
-
-      /* Vérifie d'abord si la prise a déjà été reçue */
 
       const {data:existingCatch,error:checkError}=await supabaseClient
         .from("catches")
@@ -468,8 +535,6 @@ async function syncOfflineCatches(){
         continue;
       }
 
-      /* Envoi de la photo */
-
       const {error:uploadError}=await supabaseClient.storage
         .from("catch-photos")
         .upload(photoPath,item.photo,{
@@ -480,8 +545,6 @@ async function syncOfflineCatches(){
       if(uploadError && !/already exists|duplicate|déjà exist/i.test(uploadError.message || "")){
         throw uploadError;
       }
-
-      /* Enregistrement de la prise */
 
       const {error:insertError}=await supabaseClient
         .from("catches")
@@ -497,8 +560,6 @@ async function syncOfflineCatches(){
         });
 
       if(insertError){
-        /* En cas de réponse incertaine, vérifie si la prise est arrivée */
-
         const {data:checkCatch,error:secondCheckError}=await supabaseClient
           .from("catches")
           .select("id")
@@ -577,14 +638,10 @@ $("catchForm").addEventListener("submit",async event=>{
   lastPhotoToSave=null;
 
   try{
-    /* Hors connexion : enregistrement sur le téléphone */
-
     if(!navigator.onLine || !supabaseClient){
       await queueCatchOffline(species,length,file);
       return;
     }
-
-    /* En ligne : déclaration normale */
 
     const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
 
@@ -634,63 +691,4 @@ $("catchForm").addEventListener("submit",async event=>{
         status:"pending"
       });
 
-    if(insertError){
-      await supabaseClient.storage.from("catch-photos").remove([photoPath]);
-      throw insertError;
-    }
-
-    lastPhotoToSave=new File(
-      [compressedPhoto],
-      "photo-prise-"+Date.now()+".jpg",
-      {type:"image/jpeg"}
-    );
-
-    savePhotoButton.hidden=false;
-    $("savePhotoInfo").hidden=false;
-
-    showMessage("✅ Prise déclarée avec succès ! Elle est en attente de validation par l'organisateur.");
-
-    clearCatchForm();
-
-  }catch(error){
-    console.error("Erreur déclaration :",error);
-
-    showMessage("Échec de la déclaration : "+(error.message || "Erreur inconnue"));
-
-  }finally{
-    submitButton.disabled=false;
-    submitButton.textContent="Préparer ma prise";
-  }
-});
-
-/* CONNEXION SUPABASE */
-
-try{
-  if(!window.supabase){
-    throw new Error("Bibliothèque Supabase indisponible.");
-  }
-
-  supabaseClient=window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-      auth:{
-        persistSession:true,
-        autoRefreshToken:true,
-        detectSessionInUrl:true
-      }
-    }
-  );
-
-  rememberIdentity().then(()=>{
-    syncOfflineCatches();
-  });
-
-}catch(error){
-  console.error("Initialisation Supabase :",error);
-  showMessage("Mode hors connexion disponible si ce téléphone a déjà été connecté à la compétition avec Internet.");
-}
-
-</script>
-</body>
-</html>
+    if(insertE
