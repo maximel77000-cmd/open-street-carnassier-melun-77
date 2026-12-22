@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -258,8 +257,7 @@ startCamera();
 });
 
 window.addEventListener("pagehide",stopCamera);
-</script>
-  
+
 /* GPS : DERNIÈRE POSITION MÉMORISÉE */
 
 async function displayPreviousGPS(){
@@ -570,7 +568,7 @@ clearCatchForm();
 
 showMessage("📱 Prise enregistrée sur ce téléphone. Elle est en attente d'envoi et sera synchronisée lorsque la connexion reviendra.");
 }
- 
+
 /* SYNCHRONISATION DES PRISES EN ATTENTE */
 
 async function syncOfflineCatches(){
@@ -676,8 +674,7 @@ syncing=false;
 window.addEventListener("online",()=>{
 setTimeout(syncOfflineCatches,1500);
 });
-
-/* DÉCLARATION DE LA PRISE */
+ /* DÉCLARATION DE LA PRISE */
 
 $("catchForm").addEventListener("submit",async event=>{
 
@@ -841,9 +838,4 @@ updatePoints();
 
 </script>
 </body>
-</html>
- 
-
-  
-
-  
+</html> 
