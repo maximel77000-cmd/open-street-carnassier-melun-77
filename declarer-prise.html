@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -90,7 +89,6 @@ let previewUrl=null;
 let lastPhotoToSave=null;
 let latitude=null;
 let longitude=null;
-let gpsIsApproximate=false;
 let syncing=false;
 
 function showMessage(text){message.textContent=text;}
@@ -188,35 +186,70 @@ retakeButton.addEventListener("click",()=>{
 });
 window.addEventListener("pagehide",stopCamera);
 
-/* GPS AVEC MÉMORISATION */
+/* GPS : POSITION ACTUELLE ET AFFICHAGE DE LA DERNIÈRE MÉMORISÉE */
+
+async function displayPreviousGPS(){
+  try{
+    const previousPosition=await getOfflineGPS();
+
+    if(!previousPosition ||
+       typeof previousPosition.latitude!=="number" ||
+       typeof previousPosition.longitude!=="number"){
+      $("gpsStatus").textContent="GPS indisponible. Aucune position précédente mémorisée.";
+      return;
+    }
+
+    const savedDate=new Date(previousPosition.savedAt);
+    const dateText=savedDate.toLocaleString("fr-FR");
+
+    $("gpsStatus").textContent=
+      "GPS indisponible. Dernière position mémorisée le "+
+      dateText+
+      " : "+
+      previousPosition.latitude.toFixed(6)+
+      ", "+
+      previousPosition.longitude.toFixed(6)+
+      ". Cette position n'est pas utilisée pour la prise.";
+  }catch(error){
+    console.error("Lecture de la dernière position GPS :",error);
+    $("gpsStatus").textContent="GPS indisponible. Impossible de lire la dernière position mémorisée.";
+  }
+}
+
 $("gpsButton").addEventListener("click",async()=>{
   showMessage("");
   latitude=null;
   longitude=null;
-  gpsIsApproximate=false;
   $("gpsButton").disabled=true;
   $("gpsStatus").textContent="Recherche de ta position GPS...";
+
   if(!navigator.geolocation){
-    await offerPreviousGPS();
+    await displayPreviousGPS();
     $("gpsButton").disabled=false;
     return;
   }
+
   navigator.geolocation.getCurrentPosition(async position=>{
     latitude=position.coords.latitude;
     longitude=position.coords.longitude;
-    gpsIsApproximate=false;
+
     try{
-      await saveOfflineGPS({latitude:latitude,longitude:longitude});
+      await saveOfflineGPS({
+        latitude:latitude,
+        longitude:longitude
+      });
       $("gpsStatus").textContent="✅ Position GPS actuelle récupérée et mémorisée.";
     }catch(error){
       console.error("Mémorisation GPS :",error);
       $("gpsStatus").textContent="Position GPS actuelle récupérée, mais non mémorisée.";
     }
+
     $("gpsButton").disabled=false;
   },async error=>{
     console.error("Erreur GPS :",error);
-    $("gpsStatus").textContent="GPS indisponible. Recherche de la dernière position enregistrée...";
-    await offerPreviousGPS();
+    latitude=null;
+    longitude=null;
+    await displayPreviousGPS();
     $("gpsButton").disabled=false;
   },{
     enableHighAccuracy:true,
@@ -224,41 +257,6 @@ $("gpsButton").addEventListener("click",async()=>{
     maximumAge:0
   });
 });
-
-async function offerPreviousGPS(){
-  try{
-    const previousPosition=await getOfflineGPS();
-    if(!previousPosition ||
-       typeof previousPosition.latitude!=="number" ||
-       typeof previousPosition.longitude!=="number"){
-      $("gpsStatus").textContent="Aucune ancienne position GPS enregistrée. Réessaie lorsque le GPS sera disponible.";
-      return;
-    }
-    const savedDate=new Date(previousPosition.savedAt);
-    const dateText=savedDate.toLocaleString("fr-FR");
-    const accepted=confirm(
-      "Le GPS ne fonctionne pas actuellement.\n\n"+
-      "Dernière position enregistrée le : "+dateText+"\n\n"+
-      "ATTENTION : cette position peut être ancienne et ne correspond pas au lieu de ta prise.\n\n"+
-      "Veux-tu réutiliser cette position approximative ?"
-    );
-    if(accepted){
-      latitude=previousPosition.latitude;
-      longitude=previousPosition.longitude;
-      gpsIsApproximate=true;
-      $("gpsStatus").textContent="⚠️ Ancienne position GPS utilisée (approximative). Enregistrée le "+dateText+".";
-    }else{
-      latitude=null;
-      longitude=null;
-      gpsIsApproximate=false;
-      $("gpsStatus").textContent="Ancienne position refusée. Aucune position GPS sélectionnée.";
-    }
-  }catch(error){
-    console.error("Lecture de la dernière position GPS :",error);
-    $("gpsStatus").textContent="Impossible de lire la dernière position GPS enregistrée.";
-  }
-}
-
 function compressPhoto(file){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
@@ -345,7 +343,6 @@ function clearCatchForm(){
   $("cameraStatus").textContent="Appuie sur « Ouvrir la caméra » pour photographier ton poisson.";
   latitude=null;
   longitude=null;
-  gpsIsApproximate=false;
   $("gpsStatus").textContent="Position GPS non récupérée.";
   updatePoints();
 }
@@ -458,8 +455,7 @@ async function syncOfflineCatches(){
 window.addEventListener("online",()=>{
   setTimeout(syncOfflineCatches,1500);
 });
-
-/* DÉCLARATION DE LA PRISE */
+ /* DÉCLARATION DE LA PRISE */
 $("catchForm").addEventListener("submit",async event=>{
   event.preventDefault();
   showMessage("");
@@ -483,7 +479,7 @@ $("catchForm").addEventListener("submit",async event=>{
     return;
   }
   if(latitude===null || longitude===null){
-    showMessage("Merci de récupérer ta position GPS.");
+    showMessage("Merci de récupérer une nouvelle position GPS actuelle.");
     return;
   }
   if(!file){
@@ -584,8 +580,11 @@ if(window.supabase && typeof window.supabase.createClient==="function"){
   showMessage("Connexion au service indisponible. Tu peux consulter la page, mais l'envoi en ligne nécessite Internet.");
 }
 
+/* AFFICHAGE DE LA DERNIÈRE POSITION MÉMORISÉE */
+displayPreviousGPS();
+
 updatePoints();
 
 </script>
 </body>
-</html>
+</html> 
