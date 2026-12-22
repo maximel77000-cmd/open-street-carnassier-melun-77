@@ -3,6 +3,12 @@ const CACHE_NAME = "osc-melun-v1";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
+  "./connexion.html",
+  "./mon-espace.html",
+  "./declarer-prise.html",
+  "./historique-prises.html",
+  "./organisateur.html",
+  "./classement.html",
   "./APPLICATION%20OFFICIELLE%20OSCM_20261220_143920_0000.png"
 ];
 
