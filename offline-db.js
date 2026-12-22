@@ -1,8 +1,10 @@
 "use strict";
 
 const OFFLINE_DB_NAME = "osc-melun-offline";
-const OFFLINE_DB_VERSION = 1;
+const OFFLINE_DB_VERSION = 2;
+
 const OFFLINE_STORE = "pending-catches";
+const IDENTITY_STORE = "settings";
 
 function openOfflineDB() {
   return new Promise((resolve, reject) => {
@@ -17,6 +19,12 @@ function openOfflineDB() {
       if (!db.objectStoreNames.contains(OFFLINE_STORE)) {
         db.createObjectStore(OFFLINE_STORE, {
           keyPath: "local_id"
+        });
+      }
+
+      if (!db.objectStoreNames.contains(IDENTITY_STORE)) {
+        db.createObjectStore(IDENTITY_STORE, {
+          keyPath: "key"
         });
       }
     };
@@ -63,8 +71,9 @@ async function getOfflineCatches() {
       .getAll();
 
     request.onsuccess = () => {
+      const result = request.result;
       db.close();
-      resolve(request.result);
+      resolve(result);
     };
 
     request.onerror = () => {
@@ -93,6 +102,69 @@ async function deleteOfflineCatch(localId) {
     transaction.onerror = () => {
       db.close();
       reject(transaction.error);
+    };
+  });
+}
+
+/* IDENTITÉ DU PARTICIPANT */
+
+async function saveOfflineIdentity(identity) {
+  const db = await openOfflineDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      IDENTITY_STORE,
+      "readwrite"
+    );
+
+    transaction.objectStore(IDENTITY_STORE).put({
+      key: "identity",
+      userId: identity.userId,
+      competitionId: identity.competitionId
+    });
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(true);
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+async function getOfflineIdentity() {
+  const db = await openOfflineDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(
+      IDENTITY_STORE,
+      "readonly"
+    );
+
+    const request = transaction
+      .objectStore(IDENTITY_STORE)
+      .get("identity");
+
+    request.onsuccess = () => {
+      const result = request.result || null;
+      db.close();
+
+      if (result) {
+        resolve({
+          userId: result.userId,
+          competitionId: result.competitionId
+        });
+      } else {
+        resolve(null);
+      }
+    };
+
+    request.onerror = () => {
+      db.close();
+      reject(request.error);
     };
   });
 }
