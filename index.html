@@ -204,7 +204,7 @@
     footer {
       margin-top: 30px;
       padding: 20px 12px 0;
-      border-top: 1px solid rgba(115, 160, 185, 0.2);
+      border-top: none;
       color: #A9BED0;
       font-size: 12px;
       line-height: 1.8;
@@ -258,79 +258,74 @@
 </head>
 
 <body>
-  <main>
+  Écriture
+<main>
 
-    <div class="brand">APPLICATION OFFICIELLE</div>
+  <div class="brand">APPLICATION OFFICIELLE</div>
 
-    <img
-      class="logo"
-      src="APPLICATION OFFICIELLE OSCM_20261224_094026_0000.png"
-      alt="Logo officiel OPEN STREET CARNASSIER MELUN"
-    >
-
-    <h1>
-      OPEN STREET<br>
-      <span>CARNASSIER MELUN - 77</span>
-    </h1>
-
-    <div class="separator"></div>
-
-    <p class="subtitle">
-      Bienvenue sur l'application officielle de l'Open Street Carnassier Melun.
-      Prépare-toi à vivre la compétition !
-    </p>
-
-    <a id="loginLink" href="connexion.html">
-      SE CONNECTER
-    </a>
-
-    <div id="joinSection" hidden>
-
-      <h2>REJOINDRE LA COMPÉTITION</h2>
-
-      <p>
-        Ton compte est prêt ! Entre maintenant le code communiqué par l'organisateur.
-      </p>
-
-      <input
-        type="text"
-        id="joinCode"
-        placeholder="Code de compétition"
-        autocomplete="off"
-      >
-
-      <button type="button" id="joinButton">
-        CONTINUER
-      </button>
-
-      <p id="joinMessage" aria-live="polite"></p>
-
-    </div>
-    <div class="association-logo">
-    
-
-    <p id="pageMessage" aria-live="polite"></p>
-
-    <footer>
-    <footer>
   <img
-    src="LOGO%20MISE%20A%20JOUR.png"
-    alt="Logo Les Anguilles Melunaises"
+    class="logo"
+    src="APPLICATION OFFICIELLE OSCM_20261224_094026_0000.png"
+    alt="Logo officiel OPEN STREET CARNASSIER MELUN"
   >
 
-  <p class="footer-location">
-    MELUN · SEINE-ET-MARNE (77)
+  <h1>
+    OPEN STREET<br>
+    <span>CARNASSIER MELUN - 77</span>
+  </h1>
+
+  <div class="separator"></div>
+
+  <p class="subtitle">
+    Bienvenue sur l'application officielle de l'Open Street Carnassier Melun.
+    Prépare-toi à vivre la compétition !
   </p>
 
-  Compétition de pêche aux carnassiers<br>
-  Organisée par l'APPMA Les Anguilles Melunaises<br>
-  Application officielle
-    </footer>
+  <a id="loginLink" href="connexion.html">
+    SE CONNECTER
+  </a>
 
-  
-  </main>
+  <div id="joinSection" hidden>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <h2>REJOINDRE LA COMPÉTITION</h2>
+
+    <p>
+      Ton compte est prêt ! Entre maintenant le code communiqué par l'organisateur.
+    </p>
+
+    <input
+      type="text"
+      id="joinCode"
+      placeholder="Code de compétition"
+      autocomplete="off"
+    >
+
+    <button type="button" id="joinButton">
+      CONTINUER
+    </button>
+
+    <p id="joinMessage" aria-live="polite"></p>
+
+  </div>
+
+  <p id="pageMessage" aria-live="polite"></p>
+
+  <footer>
+    <img
+      src="LOGO%20MISE%20A%20JOUR.png"
+      alt="Logo Les Anguilles Melunaises"
+    >
+
+    <p class="footer-location">
+      MELUN · SEINE-ET-MARNE (77)
+    </p>
+
+    Compétition de pêche aux carnassiers<br>
+    Organisée par l'APPMA Les Anguilles Melunaises<br>
+    Application officielle
+  </footer>
+
+</main>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     const SUPABASE_URL = "https://fgjumjogfgxpocaezoib.supabase.co";
